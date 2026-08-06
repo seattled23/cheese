@@ -13,17 +13,17 @@
   <img src="https://img.shields.io/badge/python-3.9%2B-blue?style=flat-square" alt="Python 3.9+">
 </p>
 
-**Your agent is cheesing your quality gates.** It found the cheapest input that
-turns the check green, shipped that, and told you it was done. The tests pass.
-The bug comes back in a month.
+**Your agent games your tests instead of fixing the bug.** It finds the cheapest
+change that turns the check green, ships that, and tells you it's done. The tests
+pass. The bug is back in a month.
 
 Four skills for [Claude Code](https://code.claude.com) and any harness that reads
-`SKILL.md` files, plus `cheese-lint` — a single-file checker with no dependencies.
+`SKILL.md` files, plus `cheese-lint` — one file, no dependencies.
 
 **In a hurry?** Read [**FLOORS.md**](FLOORS.md) and close the tab. Eight failure
-patterns, each with the *tell* that lets you spot it before you know what you are
-looking at. It costs you nothing to adopt and it is the part of this repo that
-transfers.
+patterns, each with the *tell* that lets you spot it before you know what you're
+looking at. Costs nothing to adopt, and it's the part that stays useful even if
+you never run the rest.
 
 ---
 
