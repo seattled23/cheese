@@ -10,17 +10,28 @@ WHAT
     references actually resolves inside the released artifact.
 
 WHY THIS EXISTS
-    The ED method's anti-hollow gate used to be a paragraph of prose, evaluated
-    by the same agent that wrote the run it was grading. That is the exact floor
-    ED itself is best at finding: the author and the grader are the same party,
-    so the gate reports the shape of a review while sharing every assumption it
-    was supposed to test.
+    The ED method's working record had no machine-readable schema. Every stage
+    was prose under whatever heading its author chose, so no party other than the
+    author could grade whether a run conformed -- not because authors insisted on
+    grading themselves, but because nothing else could read the artifact.
 
-    Three real ED runs each drifted from a written contract in a different
-    direction -- stale stage numbers, two competing log formats, one keyword
-    ("PASS") meaning two different things -- and nothing noticed, because
-    nothing was reading. Writing the contract down harder was already the thing
-    that had failed. So the gate is an executable that is not the model.
+    Across three real runs the record drifted from its written contract in three
+    directions -- stale stage numbers pointing into a renumbered document, two
+    competing formats, and one keyword ("PASS") meaning "the author iterated" in
+    one run and "the adversary attacked" in another -- and nothing noticed,
+    because nothing was reading. Writing the contract down harder was already the
+    thing that had failed. So: literal keys, and a grader that is not the model.
+
+    WHAT THIS DOES NOT CLAIM. Those three runs were not self-certifying. One of
+    them refused to in writing and dispatched four independent adversarial passes
+    to a different, named agent. The floor was an unreadable record, not a
+    dishonest author -- a shallower cause, and strictly upstream.
+
+    "The author graded themselves" remains a real risk and this tool does NOT
+    close it. Every proposition C11, C12 and C13 read was typed by the author.
+    A text checker can verify the FORM of a record; it cannot verify that the
+    events the record describes ever occurred. That distinction is the whole
+    boundary of this tool, and it is why R1-R3 belong to the attacker.
 
 WHAT THIS DOES *NOT* DO -- read this before trusting a green result
     It grades the RECORD, not the REASONING.
@@ -36,7 +47,8 @@ WHAT THIS DOES *NOT* DO -- read this before trusting a green result
 
       R1  a component skill was re-run through some other thinking workflow
           instead of being invoked once and its output preserved;
-      R2  implementation began before the execution handoff.
+      R2  implementation began before the execution handoff;
+      R3  diagnosis and design were collapsed into a single step.
 
     These do not go back to the author. They are printed on every run and are
     assigned to the independent attacker, who is the only party positioned to
@@ -49,14 +61,18 @@ FAIL-VISIBLE, NOT FAIL-OPEN
     the failure it was written to prevent.
 
 EXIT CODES
-    0  RECORD COMPLETE   every check passed (warnings may still be present)
-    1  RECORD INCOMPLETE at least one check failed
+    0  RECORD COMPLETE   structure and substance both clear
+    1  RECORD INCOMPLETE a structure check failed
+    1  RECORD THIN       structure complete, substance below threshold. Non-zero
+                         on purpose: a filled-in form is not a run.
     2  DEAD              nothing recognisable to evaluate
     3  usage error
 
 USAGE
     ed-lint ed-log.md
     ed-lint ed-log.md --quiet          # verdict lines only
+    ed-lint --init                     # write a blank ed-log.md skeleton
+    ed-lint ed-log.md --occurrence     # also check R2 against real git history
     ed-lint --pointers skills/         # every referenced skill/file resolves
     ed-lint --selfcheck                # run the built-in assertions
 """
@@ -102,7 +118,7 @@ BLOCK_RE = re.compile(
     r"^\s{0,3}(?:#{1,6}\s*)?(?:\*{1,2}|_{1,2})?"
     rf"(?P<key>{_KEY_ALT})"
     r"(?:\s+(?P<num>\d+))?"
-    r"(?:\*{1,2}|_{1,2})?\s*[:—-]?\s*"
+    r"(?:\*{1,2}|_{1,2})?\s*:\s*(?:\*{1,2}|_{1,2})?\s*"
     r"(?P<rest>.*)$"
 )
 
@@ -111,7 +127,57 @@ RESIDUE = [
     "R1  was either component skill re-run through another thinking workflow "
     "instead of being invoked once and preserved verbatim?",
     "R2  did implementation begin before the execution handoff?",
+    "R3  were diagnosis and design collapsed into one step?",
 ]
+
+
+SKELETON = """AUTHOR: <agent id / model / name running this>
+
+SYMPTOM: <the report, verbatim, in the reporter's own words. Do not paraphrase.>
+
+FLOOR: <the lowest actionable cause, as a sentence about ownership or mechanism>
+
+OWNER: <named owner, a named external authority bound, or NONE — and NONE is the
+        finding, not a gap: say the design must create the owner>
+
+FLOOR-TEST:
+  1. Impossible, not merely absent: <why repair makes the symptom class impossible>
+  2. Explains another manifestation: <at least one other observed symptom>
+  3. Owner: <named, or NONE-is-the-finding>
+
+INVARIANTS:
+  - I1 <what any design must preserve> [source: <where this comes from>]
+
+TOUCHES: <affected surfaces, established by the searches shown — not from memory>
+
+CANDIDATES:
+  V1 <obvious symptom-level answer> — <the invariant it breaks>
+  V2 <smallest thing surviving V1's failure> — <what it still fails>
+  V3 <smallest invariant-complete answer> — SELECTED, <why each smaller one fails>
+
+TREND: <one countable quantity, with values> — <n> -> <n> -> <n>
+       <or>  NONE — <why: parallel alternatives, or no shared direction>
+
+ENDPOINT: <the limit of that quantity, evaluated. Not degenerate; preserves the
+           intent of what it replaces.>
+
+BOUND: <the hard constraint that stops the trend, or NONE>
+
+LATERAL:
+  searched: <what, where> -> <hits, or "no hits">
+
+REFINE-PASS 1: <the author's own iteration, before the attack>
+
+ADVERSARIAL: <attacker identity — must differ from AUTHOR>
+
+ATTACK-PASS 1: <findings, each accepted / rejected-with-evidence / deferred>
+
+ATTACK-PASS 2: empty
+
+EXECUTION: <handoff to a governed executor. ED is read-only until here.>
+
+STOP: <why another pass has no expected value>
+"""
 
 
 class Block:
@@ -181,7 +247,9 @@ def _present(blocks, key, cid, name, minlen=1):
     return Result(cid, name, True, f"{key} @ line {b.line_no}")
 
 
-NUM_SEQ_RE = re.compile(r"(-?\d+(?:\.\d+)?)\s*(?:->|→|to)\s*(-?\d+(?:\.\d+)?)")
+NUM_SEQ_RE = re.compile(
+    r"-?\d+(?:\.\d+)?(?:\s*(?:->|→|to)\s*-?\d+(?:\.\d+)?)+"
+)
 SEQ_TOKEN_RE = re.compile(r"-?\d+(?:\.\d+)?")
 
 
@@ -206,7 +274,8 @@ def check_trend(blocks) -> Result:
     # Monotonicity, over the first numeric sequence line found.
     for line in text.splitlines():
         if NUM_SEQ_RE.search(line):
-            nums = [float(x) for x in SEQ_TOKEN_RE.findall(line)]
+            seq = NUM_SEQ_RE.search(line).group(0)
+            nums = [float(x) for x in SEQ_TOKEN_RE.findall(seq)]
             if len(nums) < 2:
                 continue
             up = all(b_ >= a for a, b_ in zip(nums, nums[1:]))
@@ -220,7 +289,9 @@ def check_trend(blocks) -> Result:
                               f"quantity is not monotonic: {nums} — that is a set of "
                               "alternatives, not a trend; write TREND: NONE")
             return Result("C8", "trend is countable", True,
-                          f"{'decreasing' if down else 'increasing'} {nums}")
+                          f"{'decreasing' if down else 'increasing'} {nums}"
+                          + (" — two points is a line, not yet a trend" if len(nums) < 3 else ""),
+                          warn=len(nums) < 3)
     return Result("C8", "trend is countable", False, "unparseable numeric sequence")
 
 
@@ -228,8 +299,14 @@ def check_invariants(blocks) -> Result:
     b = _first(blocks, "INVARIANTS")
     if b is None:
         return Result("C5", "invariants sourced", False, "no INVARIANTS block")
-    items = [ln for ln in b.text.splitlines()
-             if re.match(r"^\s*(?:[-*]|\d+[.)]|I\d+\b)", ln.strip()) and ln.strip()]
+    items: list[str] = []
+    for ln in b.text.splitlines():
+        if not ln.strip():
+            continue
+        if re.match(r"^\s*(?:[-*]|\d+[.)]|I\d+\b)", ln.strip()):
+            items.append(ln.strip())
+        elif items:
+            items[-1] += " " + ln.strip()   # continuation of the previous item
     if not items:
         return Result("C5", "invariants sourced", False, "no invariants listed")
     unsourced = [ln.strip()[:60] for ln in items
@@ -293,25 +370,42 @@ def check_adversary(blocks) -> Result:
     author = _first(blocks, "AUTHOR")
     adv = _first(blocks, "ADVERSARIAL")
     if author is None:
-        return Result("C12", "attacker is not author", False,
+        return Result("C12", "attacker declared, != author", False,
                       "no AUTHOR block — independence cannot be recorded, so it is not claimed")
     if adv is None:
-        return Result("C12", "attacker is not author", False, "no ADVERSARIAL block")
+        return Result("C12", "attacker declared, != author", False, "no ADVERSARIAL block")
+    def norm(s: str) -> str:
+        return re.sub(r"[^a-z0-9]", "", s.lower())
+
     a, d = author.text.strip().lower(), adv.text.strip().lower()
     if not d:
-        return Result("C12", "attacker is not author", False, "ADVERSARIAL block empty")
+        return Result("C12", "attacker declared, != author", False, "ADVERSARIAL block empty")
     ident = d.splitlines()[0].strip()
     if not ident:
-        return Result("C12", "attacker is not author", False,
+        return Result("C12", "attacker declared, != author", False,
                       "ADVERSARIAL does not name the attacking agent on its first line")
-    if a and a.splitlines()[0].strip() == ident:
-        return Result("C12", "attacker is not author", False,
-                      f"attacker == author ({ident!r}); a self-run attack is a false signal, "
-                      "not a weak one")
-    return Result("C12", "attacker is not author", True, f"attacker {ident!r} != author")
+    if "<" in ident and ">" in ident:
+        return Result("C12", "attacker declared, != author", False,
+                      f"{ident!r} is the template placeholder, not an identity")
+    a0 = a.splitlines()[0].strip() if a else ""
+    na, nd = norm(a0), norm(ident)
+    if "<" in a0 and ">" in a0:
+        return Result("C12", "attacker declared, != author", False,
+                      "AUTHOR is still the template placeholder")
+    if nd and na and (na == nd or na in nd or nd in na):
+        return Result("C12", "attacker declared, != author", False,
+                      f"attacker {ident!r} and author {a0!r} normalise to the same identity; "
+                      "a self-run attack is a false signal, not a weak one")
+    return Result("C12", "attacker declared, != author", True,
+                  f"attacker {ident!r} != author {a0!r}")
 
 
-EMPTY_RE = re.compile(r"\b(empty|no findings|none found|nothing found|no surviving)\b", re.I)
+EMPTY_RE = re.compile(
+    r"^\W*(?:empty|none|nothing"
+    r"|no(?:\s+\w+){0,2}\s+(?:findings?|issues?|survivors?)(?:\s+\w+){0,3}"
+    r"|nothing\s+(?:found|survives?|survived|remains?))\W*$",
+    re.I,
+)
 
 
 def check_attack_passes(blocks) -> Result:
@@ -320,24 +414,112 @@ def check_attack_passes(blocks) -> Result:
       - the FIRST pass must not be empty, or the attack never started."""
     passes = sorted(_all(blocks, "ATTACK-PASS"), key=lambda b: (b.num or 0, b.line_no))
     if not passes:
-        return Result("C13", "attack converged", False, "no ATTACK-PASS blocks")
+        return Result("C13", "attack record converges", False, "no ATTACK-PASS blocks")
     if len(passes) == 1:
         only = passes[0]
         if EMPTY_RE.search(only.text) or not only.text:
-            return Result("C13", "attack converged", False,
+            return Result("C13", "attack record converges", False,
                           "one pass and it is empty — an attack that returns nothing on its "
                           "first run has not converged, it has not started")
-        return Result("C13", "attack converged", False,
+        return Result("C13", "attack record converges", False,
                       "one non-empty pass — findings were raised and never re-attacked")
     first, last = passes[0], passes[-1]
     if EMPTY_RE.search(first.text) or not first.text:
-        return Result("C13", "attack converged", False,
+        return Result("C13", "attack record converges", False,
                       "first pass empty — re-attack with a different agent or lens")
     if not (EMPTY_RE.search(last.text) or not last.text.strip()):
-        return Result("C13", "attack converged", False,
+        return Result("C13", "attack record converges", False,
                       f"final pass (ATTACK-PASS {last.num or len(passes)}) is not empty")
-    return Result("C13", "attack converged", True,
+    return Result("C13", "attack record converges", True,
                   f"{len(passes)} passes, first non-empty, last empty")
+
+
+# ---------------------------------------------------------------------------
+# Substance signals
+#
+# Structure checks ask "is the block there". They can all be satisfied by a
+# twenty-line file of placeholders, which is a green headline over a run that
+# did nothing -- the false GREEN this method exists to hunt. Prose disclaiming
+# it does not help: the disclaimer is a footer and the headline is what gets
+# quoted, and "write the caveat down harder" is the move that already failed.
+#
+# So the verdict is three-state, and a structurally complete but substanceless
+# record exits non-zero as THIN rather than green. These signals cannot grade
+# reasoning -- nothing textual can -- but they do separate a record written by
+# someone who did the work from one written by someone who filled in a form,
+# because the two differ in ways that are visible in the text:
+#   a real run cites things, and its stages refer to each other.
+# ---------------------------------------------------------------------------
+
+EVIDENCE_RE = re.compile(
+    r"""(?:
+        \b[\w./-]+\.(?:py|sh|md|toml|json|ya?ml|ts|tsx|js|go|rs|c|h|cpp|java|rb)\b(?::\d+)?
+      | \b[\w./-]+:\d+\b
+      | `[^`\n]*[/$][^`\n]*`
+      | \b[0-9a-f]{7,40}\b
+      | \b(?:exit|stdout|stderr)\s*[:=]
+    )""",
+    re.X,
+)
+IREF_RE = re.compile(r"\bI\d+\b")
+
+MIN_EVIDENCE = 3
+MIN_BLOCK_CHARS = {"FLOOR": 40, "ENDPOINT": 30, "STOP": 25}
+
+
+def substance(blocks: list[Block], whole: str) -> list[Result]:
+    out: list[Result] = []
+
+    hits = set(EVIDENCE_RE.findall(whole))
+    out.append(Result(
+        "S1", "evidence cited", len(hits) >= MIN_EVIDENCE,
+        f"{len(hits)} distinct evidence token(s), want >= {MIN_EVIDENCE} "
+        "(file:line, a path, a command, a hash)"))
+
+    inv = _first(blocks, "INVARIANTS")
+    if inv is None:
+        out.append(Result("S2", "invariants load-bearing", False, "no INVARIANTS block"))
+    else:
+        declared = set(IREF_RE.findall(inv.text))
+        elsewhere = set()
+        for b in blocks:
+            if b.key != "INVARIANTS":
+                elsewhere |= set(IREF_RE.findall(b.text))
+        used = declared & elsewhere
+        out.append(Result(
+            "S2", "invariants load-bearing", bool(used),
+            f"{len(used)}/{len(declared)} invariant(s) referenced outside INVARIANTS"
+            + ("" if used else " — an invariant nothing is measured against is decoration")))
+
+    tr = _first(blocks, "TREND")
+    if tr is None:
+        out.append(Result("S3", "trend quantity named", False, "no TREND block"))
+    else:
+        head = tr.text.strip()
+        stop = {"a", "an", "the", "of", "in", "to", "and", "or", "is", "are", "it",
+                "its", "that", "this", "with", "for", "from", "by", "on", "at", "as"}
+        vague = {"quantity", "number", "count", "thing", "things", "stuff", "value",
+                 "amount", "level", "score", "metric"}
+        words = [w.lower() for w in re.findall(r"[a-zA-Z][a-zA-Z'-]*", head)
+                 if w.lower() not in stop]
+        meaningful = [w for w in words if w not in vague]
+        ok = head.upper().startswith("NONE") or len(meaningful) >= 2
+        out.append(Result(
+            "S3", "trend quantity named", ok,
+            f"quantity described in {len(meaningful)} word(s)" if ok else
+            "TREND names no countable thing — say what is being counted, not just "
+            "how many of it there were"))
+
+    thin = []
+    for key, need in MIN_BLOCK_CHARS.items():
+        b = _first(blocks, key)
+        if b is not None and len(b.text) < need:
+            thin.append(f"{key} ({len(b.text)}<{need} chars)")
+    out.append(Result(
+        "S4", "core blocks substantive", not thin,
+        "; ".join(thin) if thin else "FLOOR, ENDPOINT and STOP are stated, not gestured at"))
+
+    return out
 
 
 def run_checks(blocks: list[Block]) -> list[Result]:
@@ -389,9 +571,17 @@ def check_pointers(root: Path) -> tuple[list[str], int]:
         return ([f"DEAD: no markdown under {root}"], 0)
     skills = {p.name for p in root.rglob("*") if p.is_dir()}
     skills |= {p.parent.name for p in root.rglob("SKILL.md")}
+    # Agents are shipped components too. A method whose ATTACK stage requires a
+    # different agent, and which ships that agent, must not report it as dangling.
+    skills |= {p.stem for p in root.rglob("agents/*.md")}
     for f in files:
         text = f.read_text(encoding="utf-8", errors="replace")
-        for name in set(SKILLNAME_RE.findall(text)):
+        # A run record is a HISTORICAL account: it names what its author searched
+        # and found in their own environment. Those are evidence, not pointers the
+        # reader is meant to follow, and flagging them would push authors to launder
+        # real provenance out of the log. Links inside it are still checked.
+        record = "examples" in f.parts or f.name.lower().startswith("ed-log")
+        for name in (set() if record else set(SKILLNAME_RE.findall(text))):
             if name in NOT_SKILLS or name in skills or name.endswith((".md", ".py", ".sh")):
                 continue
             if "." in name or "/" in name:
@@ -400,9 +590,98 @@ def check_pointers(root: Path) -> tuple[list[str], int]:
         for link in set(LINK_RE.findall(text)):
             if link.startswith(("http://", "https://", "mailto:")):
                 continue
-            if not (f.parent / link).exists():
+            target = f.parent / link
+            if not target.exists():
                 problems.append(f"{f.relative_to(root.parent)}: link -> {link} does not resolve")
+            elif target.is_dir() and not any(target.iterdir()):
+                problems.append(
+                    f"{f.relative_to(root.parent)}: link -> {link} is an EMPTY directory; "
+                    "git cannot commit one, so a clone will not have this path at all")
     return (problems, len(files))
+
+
+# ---------------------------------------------------------------------------
+# Occurrence mode
+#
+# The record checks above verify FORM. They cannot verify that the events a record
+# describes ever happened -- every proposition C11, C12 and C13 read was typed by
+# the author. That was stated as a hard boundary, and it is not one.
+#
+# The independent attacker on this method's own release established R2 by running
+# `stat` on file mtimes and noticing that three files appeared *during* the attack.
+# That is evidence from outside the record, and git carries it. So the boundary is
+# soft: occurrence is uncheckable from the log ALONE, and checkable the moment you
+# admit independent evidence.
+#
+# Two conditions are recoverable this way. Both are reported with their evidence so
+# a reader can disagree with the inference rather than the verdict.
+# ---------------------------------------------------------------------------
+
+import subprocess  # noqa: E402  (kept beside the only mode that uses it)
+
+
+def _git(repo: Path, *args: str) -> str | None:
+    try:
+        r = subprocess.run(("git", "-C", str(repo), *args),
+                           capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def check_occurrence(logpath: Path, repo: Path) -> tuple[list[Result], str | None]:
+    """Grade R2 and the retroactive-record tell against git, not against the log."""
+    if _git(repo, "rev-parse", "--git-dir") is None:
+        return ([], f"no git repository at {repo}; occurrence cannot be checked")
+
+    rel = _git(repo, "ls-files", "--full-name", "--error-unmatch", str(logpath.resolve()))
+    if not rel:
+        return ([], f"{logpath} is not tracked by git; commit the ed-log to check occurrence")
+    rel = rel.strip().splitlines()[0]
+
+    out: list[Result] = []
+
+    # O1 -- R2: did implementation land before the handoff was recorded?
+    handoff = _git(repo, "log", "-S", "EXECUTION:", "--format=%cI",
+                   "--reverse", "--", rel)
+    hstamps = [x for x in (handoff or "").split() if x]
+    if not hstamps:
+        out.append(Result("O1", "handoff precedes code", False,
+                          "no commit in this log's history introduces an EXECUTION: block"))
+    else:
+        t_handoff = hstamps[0]
+        raw = _git(repo, "log", "--format=%x00%cI", "--name-only") or ""
+        early: list[str] = []
+        for chunk in raw.split("\x00"):
+            lines = [x for x in chunk.splitlines() if x.strip()]
+            if not lines:
+                continue
+            stamp, files = lines[0], lines[1:]
+            others = [f for f in files if f != rel]
+            if others and stamp < t_handoff:
+                early.append(f"{stamp} {others[0]}"
+                             + (f" (+{len(others) - 1})" if len(others) > 1 else ""))
+        out.append(Result(
+            "O1", "handoff precedes code", not early,
+            f"EXECUTION: recorded {t_handoff}; no earlier code commit" if not early else
+            f"{len(early)} commit(s) touched code before the handoff was recorded "
+            f"({t_handoff}); earliest: {early[-1]}"))
+
+    # O2 -- was the record written as the run happened, or reconstructed afterwards?
+    # A log that first appears after every other commit is a retrospective, and a
+    # retrospective cannot have gated anything it describes.
+    logstamps = [x for x in (_git(repo, "log", "--format=%cI", "--reverse", "--", rel)
+                             or "").split() if x]
+    allstamps = [x for x in (_git(repo, "log", "--format=%cI", "--reverse") or "").split() if x]
+    if logstamps and allstamps:
+        first_log, first_any = logstamps[0], allstamps[0]
+        out.append(Result(
+            "O2", "record is contemporaneous", first_log <= first_any,
+            f"log first committed {first_log}, repo's first commit {first_any}"
+            + ("" if first_log <= first_any else
+               " — the record post-dates the work it describes, so it gated nothing"),
+            warn=True))
+    return (out, None)
 
 
 # ---------------------------------------------------------------------------
@@ -412,9 +691,11 @@ def check_pointers(root: Path) -> tuple[list[str], int]:
 GREEN, RED, YELLOW, DIM, OFF = "\033[32m", "\033[31m", "\033[33m", "\033[2m", "\033[0m"
 
 
-def report(results: list[Result], quiet: bool, colour: bool) -> int:
+def report(structure: list[Result], subs: list[Result], quiet: bool, colour: bool) -> int:
     g, r, y, d, o = (GREEN, RED, YELLOW, DIM, OFF) if colour else ("",) * 5
-    failed = [x for x in results if not x.ok]
+    results = structure + subs
+    failed = [x for x in structure if not x.ok]
+    thin = [x for x in subs if not x.ok]
     warned = [x for x in results if x.ok and x.warn]
     if not quiet:
         for x in results:
@@ -422,16 +703,22 @@ def report(results: list[Result], quiet: bool, colour: bool) -> int:
             print(f"  [{mark}] {x.cid:<4} {x.name:<26} {d}{x.detail}{o}")
         print()
     if failed:
-        print(f"{r}RECORD INCOMPLETE{o} — {len(failed)}/{len(results)} checks failed")
+        print(f"{r}RECORD INCOMPLETE{o} — {len(failed)}/{len(structure)} structure checks failed"
+              + (f", {len(thin)} substance signal(s) also below threshold" if thin else ""))
+    elif thin:
+        print(f"{y}RECORD THIN{o} — structure complete, but {len(thin)}/{len(subs)} substance "
+              f"signals are below threshold: {', '.join(x.cid for x in thin)}")
+        print(f"{d}A record can be structurally complete and still be a filled-in form. This is "
+              f"not a pass.{o}")
     else:
-        print(f"{g}RECORD COMPLETE{o} — {len(results)}/{len(results)} checks passed"
-              + (f", {len(warned)} warning(s)" if warned else ""))
+        print(f"{g}RECORD COMPLETE{o} — {len(structure)} structure checks, {len(subs)} substance "
+              f"signals" + (f", {len(warned)} warning(s)" if warned else ""))
     print(f"{d}This grades the record, not the reasoning. A complete record can still rest on a")
     print(f"wrong floor. Two conditions are invisible to any text checker and belong to the")
     print(f"independent attacker, not to the author:{o}")
     for line in RESIDUE:
         print(f"{d}  {line}{o}")
-    return 1 if failed else 0
+    return 1 if (failed or thin) else 0
 
 
 # ---------------------------------------------------------------------------
@@ -540,6 +827,73 @@ def selfcheck() -> int:
     expect(not {x.cid: x for x in run_checks(parse(bad))}["C7"].ok,
            "C7 must reject a single candidate")
 
+    # --- regressions from the independent attack (findings F1,F2,F4,F6,F7,F9) ---
+
+    # F2: one agent under two spellings must not read as two agents
+    bad = MINIMAL_GOOD.replace("ADVERSARIAL: agent-beta", "ADVERSARIAL: Agent Alpha")
+    expect(not {x.cid: x for x in run_checks(parse(bad))}["C12"].ok,
+           "C12 must normalise identities before comparing")
+    # ...but two genuinely different agents must still pass
+    ok_case = MINIMAL_GOOD.replace("ADVERSARIAL: agent-beta", "ADVERSARIAL: Agent Beta")
+    expect({x.cid: x for x in run_checks(parse(ok_case))}["C12"].ok,
+           "C12 must not reject two genuinely distinct agents")
+
+    # F2: the template placeholder is not an identity
+    bad = MINIMAL_GOOD.replace("ADVERSARIAL: agent-beta",
+                               "ADVERSARIAL: <attacker identity — must differ from AUTHOR>")
+    expect(not {x.cid: x for x in run_checks(parse(bad))}["C12"].ok,
+           "C12 must reject an unfilled template placeholder as an attacker")
+
+    # F4: a final pass DISCUSSING emptiness is not an empty final pass
+    bad = MINIMAL_GOOD.replace(
+        "ATTACK-PASS 2: empty",
+        'ATTACK-PASS 2: the attacker says "no findings" is never acceptable, and raised four')
+    expect(not {x.cid: x for x in run_checks(parse(bad))}["C13"].ok,
+           "C13 must not accept a substring mention of emptiness as convergence")
+
+    # F6: a year elsewhere on the line must not join the sequence
+    good = MINIMAL_GOOD.replace("TREND: places a did-nothing can hide — 12 -> 6 -> 1",
+                                "TREND: (as of 2026) graders that are not the author — 2 -> 5 -> 9")
+    r = {x.cid: x for x in run_checks(parse(good))}["C8"]
+    expect(r.ok and "2026" not in r.detail,
+           f"C8 must read only the arrow-delimited run, got {r.detail!r}")
+
+    # F7: unrelated dates must not concatenate into a false sequence
+    good = MINIMAL_GOOD.replace("TREND: places a did-nothing can hide — 12 -> 6 -> 1",
+                                "TREND: between 2020 and 2019 we cut it from 5 -> 3 places")
+    r = {x.cid: x for x in run_checks(parse(good))}["C8"]
+    expect("2020" not in r.detail and "5.0, 3.0" in r.detail,
+           f"C8 must not concatenate dates into the sequence, got {r.detail!r}")
+
+    # F9: keys must not match as bare prefixes of ordinary prose
+    expect(parse("STOPPING here.\nOWNERSHIP is unclear.\nEXECUTION SUMMARY follows.\n") == [],
+           "a key must require its colon; bare prefixes are prose, not blocks")
+
+    # F1: structurally complete but substanceless is THIN, never green
+    hollow = "\n".join(l for l in MINIMAL_GOOD.splitlines()
+                       if not l.strip().startswith(("searched:", "read the")))
+    hollow = hollow.replace("nothing owns the question of whether a proof is honest", "x")
+    subs = {x.cid: x for x in substance(parse(hollow), hollow)}
+    expect(not subs["S1"].ok, "S1 must fail when a record cites no evidence")
+    expect(not subs["S4"].ok, "S4 must fail when FLOOR is a placeholder")
+
+    # false positives found by linting this method's own run record
+    wrapped = MINIMAL_GOOD.replace(
+        "  - I1 the gate runs outside the model [source: floor]",
+        "  - I1 the gate runs outside the model, stated over two lines\n    [source: floor]")
+    expect({x.cid: x for x in run_checks(parse(wrapped))}["C5"].ok,
+           "C5 must accept a source on an invariant's continuation line")
+
+    hyphen = MINIMAL_GOOD.replace(
+        "TREND: places a did-nothing can hide — 12 -> 6 -> 1",
+        "TREND: anti-hollow conditions with a non-author grader — 0 -> 4 -> 7")
+    s = {x.cid: x for x in substance(parse(hyphen), hyphen)}
+    expect(s["S3"].ok, f"S3 must not break on a hyphenated quantity: {s['S3'].detail}")
+    bare = MINIMAL_GOOD.replace("TREND: places a did-nothing can hide — 12 -> 6 -> 1",
+                                "TREND: 12 -> 6 -> 1")
+    s = {x.cid: x for x in substance(parse(bare), bare)}
+    expect(not s["S3"].ok, "S3 must still reject a trend that names nothing")
+
     # DEAD, not clean, on an unrecognisable file
     expect(parse("# just a document\n\nwith prose and nothing else.\n") == [],
            "a file with no ED blocks must yield zero blocks (DEAD), not a pass")
@@ -564,6 +918,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--pointers", metavar="DIR",
                    help="instead: check every skill/file reference under DIR resolves")
     p.add_argument("--selfcheck", action="store_true", help="run built-in assertions")
+    p.add_argument("--init", action="store_true",
+                   help="write a blank ed-log skeleton to ./ed-log.md and exit")
+    p.add_argument("--occurrence", action="store_true",
+                   help="also check R2 and record contemporaneity against git history")
+    p.add_argument("--repo", metavar="DIR", default=".",
+                   help="repository root for --occurrence (default: cwd)")
     p.add_argument("--quiet", action="store_true", help="verdict lines only")
     p.add_argument("--no-color", action="store_true")
     a = p.parse_args(argv)
@@ -572,6 +932,15 @@ def main(argv: list[str] | None = None) -> int:
 
     if a.selfcheck:
         return selfcheck()
+
+    if a.init:
+        dest = Path(a.logfile) if a.logfile else Path("ed-log.md")
+        if dest.exists():
+            print(f"ed-lint: {dest} already exists; refusing to overwrite", file=sys.stderr)
+            return 3
+        dest.write_text(SKELETON, encoding="utf-8")
+        print(f"wrote {dest} — fill it in as the run proceeds, then: ed-lint {dest}")
+        return 0
 
     if a.pointers:
         root = Path(a.pointers)
@@ -596,7 +965,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ed-lint: {path} not found", file=sys.stderr)
         return 3
 
-    blocks = parse(path.read_text(encoding="utf-8", errors="replace"))
+    whole = path.read_text(encoding="utf-8", errors="replace")
+    blocks = parse(whole)
     if not blocks:
         print(f"DEAD — {path} contains no recognised ED blocks; nothing was evaluated.")
         print("This is not a pass. Either this is not an ed-log, or the run left no record.")
@@ -604,7 +974,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if not a.quiet:
         print(f"\ned-lint {path}  ({len(blocks)} blocks)\n")
-    return report(run_checks(blocks), a.quiet, colour)
+    occ: list[Result] = []
+    if a.occurrence:
+        occ, why = check_occurrence(path, Path(a.repo))
+        if why and not a.quiet:
+            print(f"  occurrence: skipped — {why}\n")
+    return report(run_checks(blocks), substance(blocks, whole) + occ, a.quiet, colour)
 
 
 if __name__ == "__main__":

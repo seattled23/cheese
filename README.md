@@ -93,6 +93,13 @@ RECORD INCOMPLETE — 2/15 checks failed
 
 It grades the **record**, not the **reasoning**.
 
+Structure checks alone can be satisfied by a well-formatted lie — the first version
+scored a twenty-line file of placeholders `RECORD COMPLETE — 15/15`. So the verdict
+is three-state, and **`RECORD THIN` exits non-zero**: structurally complete, but the
+substance signals (does it cite anything? are its invariants ever measured against?)
+say it is a filled-in form rather than a run. Real logs cite 78, 40 and 27 pieces of
+evidence; the placeholder scored 0.
+
 A run can pass all fifteen checks and still rest on a wrong floor, a manufactured
 trend, or a design nobody should ship. Nothing in a text checker can see that.
 Green means *this run left behind a complete, checkable record* — it does not mean
@@ -105,10 +112,29 @@ than the *artifact*, so they are invisible here by construction:
   being invoked once and preserved?
 - **R2** — did implementation begin before the execution handoff?
 
-These are printed on every run and assigned to the **independent attacker**, who
-is the only party positioned to judge them. That hand-off is the design, not a
-gap in it: the linter grades what is visible in the artifact, the attacker grades
-what is not, and the author grades neither.
+There is a third, `R3` — were diagnosis and design collapsed into one step? It was
+missing from the first release: it mapped to no check *and* no residue, so it had
+quietly become a condition graded by **nobody**. The independent attacker found it
+by counting the original conditions and getting seven where the release claimed six.
+
+These are printed on every run and assigned to the **independent attacker**, who is
+the only party positioned to judge them. The linter grades what is visible in the
+artifact, the attacker grades what is not, and the author grades neither.
+
+**Except the boundary is softer than that.** The attacker established R2 on this very
+release by running `stat` on file mtimes — evidence from *outside* the record. Git
+carries that evidence, so `--occurrence` recovers two conditions mechanically:
+
+```bash
+ed-lint ed-log.md --occurrence     # reads git history, not the log's claims about itself
+```
+
+- **O1** — did code land before the `EXECUTION:` handoff was recorded? (that is R2)
+- **O2** — was the record written *as* the run happened, or reconstructed afterwards?
+  A log that first appears after the commits it describes gated nothing.
+
+Occurrence is uncheckable from the log **alone**; it becomes checkable the moment you
+admit independent evidence.
 
 A file with no recognisable ED blocks exits **DEAD**, never clean. "Found nothing
 wrong" and "evaluated nothing" are different results and are reported
@@ -119,27 +145,32 @@ was written to prevent.
 
 ## Why the checker exists at all
 
-The anti-hollow gate used to be a paragraph in the method's own documentation,
-evaluated by whoever had just written the run it was grading.
+The method's working record had no machine-readable schema. Every stage was prose
+under whatever heading its author chose — `### Floor test` and `FLOOR-TEST:` are
+the same work, but only one of them is addressable. So conformance could be graded
+only by the run's own author, and drift followed silently, because drift needs a
+reader to be noticed and there was none.
 
-That is the exact floor this method is best at finding — *the author and the
-grader are the same party* — sitting inside the method. And it behaved the way
-that floor always behaves. Across three real runs, the log drifted from its own
-written contract in three different directions: stale stage numbers pointing into
-a document whose stages had been renumbered, two competing log formats, and one
-keyword (`PASS`) that meant "the author iterated" in one run and "the adversary
-attacked" in another. Nothing noticed, because nothing was reading.
+Across three real runs the record drifted three different ways: stale stage numbers
+pointing into a renumbered document, two competing formats, and one keyword (`PASS`)
+meaning "the author iterated" in one run and "the adversary attacked" in another.
+Nothing noticed, because nothing was reading. Writing the contract down harder was
+already the thing that had failed — so: literal keys, and a grader that is not the
+model. The **schema** does the load-bearing work here; the checker is downstream of it.
 
-Writing the contract down harder was already the thing that had failed. So the
-gate became an executable that is not the model.
+**What this does not claim, because an independent attacker made me correct it.**
+The first version of this README blamed *"the author graded themselves."* That was a
+post-hoc fit, and the attacker disproved it from the corpus: one of those three runs
+**refused** to self-certify, in writing — *"Self-certifying the completeness of an
+audit whose finding is 'author == grader' would be the finding, committed again"* —
+and dispatched four independent adversarial passes to a different named agent. The
+runs were not dishonest. The record was unreadable. That is a shallower cause and
+strictly upstream, and the fix survives the correction unchanged.
 
-**On those three runs, honestly.** They fail the current gate 7, 11, and 8 of 15
-checks — but mostly on *labels*, not on absent work. Two of them did the
-three-clause floor test correctly under a heading (`### Floor test`) that no
-checker could find. That is the finding, and it is a smaller one than "the runs
-were hollow": the method's reasoning was sound and its record was unreadable, so
-conformance was unenforceable and drifted. Three runs is also a small sample from
-one team. Take the numbers for what they are.
+**On those three runs, honestly.** They fail the current gate 7, 11 and 8 of 15
+checks — mostly on *labels*, not absent work. Two did the three-clause floor test
+correctly under a heading no checker could find. Three runs is also a small sample
+from one team. Take the numbers for what they are.
 
 **On stage numbers.** Stages here are named, never numbered. Numbering looked
 harmless and produced the single most common drift in this method's history: a
@@ -157,6 +188,19 @@ silence. Names survive insertion.
 | [`find-causal-floor`](skills/find-causal-floor/SKILL.md) | read-only diagnosis, symptom to verified floor plus sourced invariants |
 | [`design-from-invariants`](skills/design-from-invariants/SKILL.md) | read-only design, floor to smallest invariant-complete architecture |
 | [`ed-attack`](skills/ed-attack/SKILL.md) | the independent adversarial pass — **never run it on your own work** |
+
+Two agent definitions ship alongside them, because the ATTACK stage is only real if
+something else runs it: [`ed-attacker`](agents/ed-attacker.md) (read-only adversary)
+and [`ed-analyst`](agents/ed-analyst.md) (read-only floor + design). Prefer **two**
+attackers with different lenses — *break the instrument* and *break the floor*. The
+marginal cost is one dispatch, and where they disagree is signal one attacker cannot
+give you.
+
+[**FLOORS.md**](FLOORS.md) is the part that compounds: eight recurring floors
+extrapolated to their transferable shape, each with the **tell** that lets you
+recognise it before you know what you are in, its repair shape, the way repairing it
+goes wrong, and the real instances it was extracted from. It turns the LATERAL stage
+from an exercise in memory into a lookup, and it gets stronger every run.
 
 Each is usable alone. `find-causal-floor` on its own is a good incident-diagnosis
 skill; `ed-attack` on its own is a good pre-ship review. The full loop is for when
@@ -183,9 +227,13 @@ whatever you have.
 `ed-lint` is Python 3.9+, standard library only, no install step.
 
 ```bash
+./ed-lint --init                  # write a blank ed-log.md skeleton
 ./ed-lint --selfcheck             # built-in assertions
 ./ed-lint --pointers skills/      # every referenced skill and link resolves
 ```
+
+`--init` exists because the drift happened when complying with the format was work.
+Make compliance the path of least resistance.
 
 The second one exists because a method that documents a component it does not
 ship is how a contract silently loses a stage — the reader follows the pointer

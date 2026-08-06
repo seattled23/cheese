@@ -158,11 +158,22 @@ nothing**. A zero-result search is a positive finding about what does not exist.
 An unlogged sweep is a claim made from memory wearing the costume of a search,
 and memory is exactly what misses the binding in the other harness.
 
+Then read the **tells** in [FLOORS.md](../../FLOORS.md) — floors extrapolated to
+their transferable shape, with the instances kept underneath as evidence. A tell
+is what you can notice *before* you know which pattern you are in, which is the
+only form a lookup can usefully take. When one fires you have a candidate floor,
+a known repair shape, and — most usefully — a reason to go looking for the other
+instances that pattern predicts.
+
 Supported hits re-enter DESIGN. Opportunities go to the backlog rather than
 silently widening the task.
 
 A lateral hit that explains an older, apparently unrelated complaint is the
 strongest available evidence that the floor is real.
+
+When a run bottoms out on something FLOORS.md does not name, add it — extrapolated
+to its shape, not written up as the incident. A library of incidents is a library
+of anecdotes; the pattern is what makes the next run cheaper.
 
 ### ATTACK — someone else, or it did not happen
 
@@ -173,6 +184,14 @@ restate it.
 Running `ed-attack` inside the authoring agent does not count as having run it.
 A self-attack is not a weak signal, it is a false one: it reports the shape of a
 review while sharing every assumption the review existed to test.
+
+**Prefer two attackers with different lenses over one.** Everything valuable in
+this method concentrates here, the marginal cost is one dispatch, and the two
+lenses that pay are *break the instrument* (every check, probe and gate: name the
+input that makes it report success while the thing it watches is dead) and
+*break the floor* (is this a real cause, or a post-hoc fit generalised from a
+few symptoms). Where two attackers **disagree** is itself signal, and it is
+signal you cannot get from one.
 
 Two conditions cannot be checked by reading the artifact and are therefore the
 attacker's, not the author's:
