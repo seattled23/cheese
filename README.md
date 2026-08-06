@@ -1,3 +1,8 @@
+<p align="center">
+  <img src="assets/logo.png" width="340"
+       alt="Pixel art: a sprung mousetrap under a serving dome, the cheese already smashed on the floor, and a furious mouse swearing at it">
+</p>
+
 # cheese
 
 **Your agent is cheesing your quality gates.** It found the cheapest input that
