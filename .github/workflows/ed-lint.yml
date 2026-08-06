@@ -3,17 +3,20 @@
 # An independent attacker's finding against this repository: the schema closed the
 # "can't" -- before it, no non-author grader was possible -- and left the "won't"
 # entirely untouched. Nothing obliged anyone to run ed-lint. Its only invocation was
-# a sentence in a skill file, evaluated by the run's own author, which is the exact
+# a sentence in a skill file, evaluated by the run's own author, which is exactly the
 # construction the method's floor identifies as broken.
 #
-# The release disproved its own acceptance test by example: a run reached its first
-# attack pass with no ed-log in existence at all. The gate gated nothing and nothing
-# noticed -- the original symptom, verbatim, after the repair.
+# A later attacker then found the first version of THIS FILE was red on every commit
+# by construction, because it graded a deliberately-unconverged example. A gate whose
+# only reachable state is red obliges nothing either -- people learn to click past it
+# within a week, which restores the "won't" this file exists to close. Worse, the
+# maintainer's only path to green was to stop grading the most honest artifact in the
+# repo. A mechanism that pressures you toward deleting your own honest record is
+# worse than no mechanism.
 #
-# So: something that is not the author, and not the model, runs it.
-#
-# Copy this into your own repository if you keep ed-logs there. It is deliberately
-# boring: no actions to trust, no network, no dependencies, one interpreter.
+# So: logs expected to be incomplete are DECLARED, by name, with a reason. Declaring
+# an exception is honest; grading everything and living with red is not, and quietly
+# not grading it would be worse than both.
 name: ed-lint
 
 on:
@@ -26,6 +29,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Occurrence evidence reads real history. The default depth-1 clone
+          # presents the whole tree as one root commit, so the timeline CI sees
+          # is not the repository's -- the instrument in CI would differ from the
+          # one you test locally, which is its own silent failure.
+          fetch-depth: 0
 
       - name: ed-lint self-check
         run: ./ed-lint --selfcheck
@@ -37,19 +46,52 @@ jobs:
       - name: every reference resolves
         run: ./ed-lint --pointers .
 
-      # Every ed-log in the tree must pass. `--occurrence` additionally grades R2 and
-      # record contemporaneity against git history rather than the log's own claims.
       - name: every ed-log passes its gate
+        env:
+          # Declared exceptions: logs whose INCOMPLETE verdict is the correct one.
+          # Each needs a reason here, in the open.
+          #   examples/perfecting-the-ed-method.md -- this method's own run. It has
+          #   not converged (three attack passes, none empty) and reporting COMPLETE
+          #   would be the exact failure the release exists to make visible.
+          EXPECT_INCOMPLETE: "examples/perfecting-the-ed-method.md"
         run: |
           shopt -s globstar nullglob
-          logs=(ed-log.md **/ed-log*.md examples/*.md)
+          # Scope by CONTENT, not by filename: a log at ED-LOG.md, docs/floor-run.md
+          # or anywhere else is still an ed-log, and scoping by name is the
+          # "rule enforced where a file happens to live" pattern in FLOORS.md P3.
+          # `AUTHOR:` is the discriminator: every real run records one, and narrative
+          # that merely QUOTES the format does not. A file whose AUTHOR is still a
+          # <placeholder> is an unfilled template, not a run, and is excluded by that
+          # fact rather than by its filename.
+          mapfile -t logs < <(grep -rlE '^[[:space:]]{0,3}AUTHOR[[:space:]]*:' \
+                                --include='*.md' . 2>/dev/null \
+                              | while read -r f; do
+                                  grep -qE '^[[:space:]]{0,3}AUTHOR[[:space:]]*:[[:space:]]*<' \
+                                    "$f" || echo "$f"
+                                done | sort)
+
           if [ ${#logs[@]} -eq 0 ]; then
-            echo "::error::no ed-log found — nothing was evaluated. This is DEAD, not clean."
+            echo "::error::no ed-log found in this repository — nothing was evaluated."
+            echo "That is DEAD, not clean. If this repo keeps no ed-logs, remove this workflow."
             exit 1
           fi
+          echo "found ${#logs[@]} ed-log(s)"
+
           fail=0
           for f in "${logs[@]}"; do
+            f="${f#./}"
             echo "── $f"
-            ./ed-lint "$f" --occurrence --no-color || fail=1
+            if ./ed-lint "$f" --occurrence --no-color; then
+              case " $EXPECT_INCOMPLETE " in
+                *" $f "*) echo "::error::$f passed but is declared EXPECT_INCOMPLETE — "\
+                          "either it converged (remove the declaration) or the gate weakened"
+                          fail=1 ;;
+              esac
+            else
+              case " $EXPECT_INCOMPLETE " in
+                *" $f "*) echo "::notice::$f is INCOMPLETE as declared — expected, not a failure" ;;
+                *) fail=1 ;;
+              esac
+            fi
           done
           exit $fail

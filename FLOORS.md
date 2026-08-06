@@ -47,8 +47,14 @@ not more independent than one; they are one certification with more ceremony.
 - A probe linter written explicitly to "reject probes that can pass without the
   capability working" — with **zero call sites**. Built as the independent grader, wired
   to nothing. *A grader nobody hired.*
-- This method's own anti-hollow gate: seven conditions in prose, evaluated by whoever
-  had just written the run being graded. See [examples/](examples/).
+- **A retracted instance, kept because retractions are evidence.** This method's own
+  anti-hollow gate was filed here as "seven conditions in prose, evaluated by whoever
+  had just written the run being graded." That framing was overturned by the very run
+  that wrote it — those runs were not self-certifying; one refused to in writing. The
+  correct home for the incident is **P4**, where it also appears, and a later attacker
+  found this entry still asserting the disproved version. Left visible rather than
+  deleted: a pattern library that silently edits its own history is the thing it warns
+  about.
 - A roadmap where the proof author and the proof grader were the same party, so
   `proof: {cmd: "true"}` rendered as DONE.
 - Prior independent sighting, different system, same words: *"Hollow = producer =
@@ -61,6 +67,45 @@ not more independent than one; they are one certification with more ceremony.
   zero-criteria as a failure rather than a pass. When two independent designs land
   on the same shape, the shape is the floor — that is the strongest evidence a
   pattern in this file is real rather than one incident retold.
+
+---
+
+## P1b — The grader nobody is obliged to run
+
+**Shape.** A grader exists, is correct, and reads a format it can actually parse — and
+still grades nothing, because no party is *obliged* to invoke it. Readability and
+obligation are two independent necessary conditions; satisfying only the first produces
+a tool everyone agrees is a good idea and nobody runs.
+
+**Tell.** Ask *"who is obliged to run this, and what happens if they don't?"* — and the
+answer is a sentence in a document. Also: a checker whose only invocation is prose; a
+standard whose adherence has never been measured *despite* a tool existing to measure
+it; a CI job that has been red so long nobody reads it.
+
+**Why it survives.** It looks finished. The hard part — building the grader — is done,
+and the remaining step is so small nobody schedules it. It is also invisible to the
+grader itself, which cannot report that it was never called.
+
+**Repair shape.** Bind the grader to an event nobody chooses: a hook, a CI job, a
+required check, a reviewer's explicit duty. Then confirm the binding fires by breaking
+something on purpose and watching it go red.
+
+**Degenerate repair.** A gate whose only reachable state is red. People learn to click
+past it within a week and you are back where you started with worse morale. If some
+failures are expected, **declare them by name with a reason** rather than living with
+permanent red or quietly narrowing what gets graded.
+
+**Instances.**
+- A probe linter written to reject hollow probes, correct and parseable, with **zero
+  call sites**. The canonical case: *a grader nobody hired.*
+- This method, one layer up. Its own floor descent concluded "no schema, therefore no
+  non-author grader was possible" and stopped — while the counterexample sat in the
+  same run's LATERAL block. An attacker found the descent had terminated one level
+  early: `no schema` and `no obligation` are both necessary, and the first alone does
+  not produce a grader.
+- The first version of this method's CI gate, which graded a deliberately-unconverged
+  example and was therefore red on every commit from the first — obliging nothing, and
+  pressuring the maintainer toward deleting the most honest artifact in the repo.
 
 ---
 
@@ -237,11 +282,19 @@ claims about itself.
 
 ## The meta-pattern
 
-P1, P2, P4, P6 and P8 are one shape seen from five angles: **the thing that decides
-whether work counts as done is not independent of the work.** Author grades own output
-(P1) · did-nothing indistinguishable from found-nothing (P2) · contract only its author
-can read (P4) · check satisfiable without the capability (P6) · record written after the
+P1, P1b, P2, P4 and P8 are one shape seen from five angles: **verification was added
+as a reporting layer rather than as an independent observer.** Author grades own output
+(P1) · grader exists but nothing invokes it (P1b) · did-nothing indistinguishable from
+found-nothing (P2) · contract only its author can read (P4) · record written after the
 fact (P8).
+
+An earlier version used a different unifier — *"the thing that decides whether work
+counts as done is not independent of the work"* — and included P6. An attacker showed
+P6 does not fit: a fully independent third party running a check that a stub satisfies
+still passes it, so P6 is a **validity** failure, not an independence one, and its
+repair is a negative control rather than a second party. The grouping was being held
+together by whichever of two claims fit each member. One claim now, five members that
+actually satisfy it.
 
 That is worth stating plainly because it predicts where to look next. When a system has
 one of them, look for the others — they cluster, and they cluster because they share a

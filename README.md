@@ -93,48 +93,61 @@ RECORD INCOMPLETE — 2/15 checks failed
 
 It grades the **record**, not the **reasoning**.
 
-Structure checks alone can be satisfied by a well-formatted lie — the first version
-scored a twenty-line file of placeholders `RECORD COMPLETE — 15/15`. So the verdict
-is three-state, and **`RECORD THIN` exits non-zero**: structurally complete, but the
-substance signals (does it cite anything? are its invariants ever measured against?)
-say it is a filled-in form rather than a run. Real logs cite 78, 40 and 27 pieces of
-evidence; the placeholder scored 0.
+The verdict is three-state, and **`RECORD THIN` exits non-zero**: structurally
+complete, but the *form signals* (does it cite anything that exists? are its invariants
+ever measured against? does its trend name a countable thing?) say it is cheaply empty.
+
+**Those signals were once advertised as separating "someone who did the work" from
+"someone who filled in a form". Three independent attackers falsified that** — with
+blocks of `x`, then with fabricated citations, then with citations pointing at real
+files having nothing to do with any claim in the record. Each round raised a threshold
+and the next attacker cleared it. That is this method's own *three-passes-same-class*
+stop rule firing, and the class died by correcting the claim rather than adding a
+fourth threshold: **any text-checkable property can be satisfied by text.** Substance
+is not in the document, so no checker reading the document can find it.
+
+What the form signals actually do, and all they do: catch records that are *cheaply*
+empty. That is a real floor and worth a non-zero exit. It is not a substance test.
 
 A run can pass all fifteen checks and still rest on a wrong floor, a manufactured
 trend, or a design nobody should ship. Nothing in a text checker can see that.
 Green means *this run left behind a complete, checkable record* — it does not mean
 *this run was right*, and it must never be quoted as though it did.
 
-Two of the method's anti-hollow conditions are properties of the *process* rather
-than the *artifact*, so they are invisible here by construction:
+**Three** of the method's anti-hollow conditions are properties of the *process*
+rather than the *artifact*, so they are invisible here by construction:
 
 - **R1** — was a component skill re-run through some other workflow instead of
   being invoked once and preserved?
 - **R2** — did implementation begin before the execution handoff?
 
-There is a third, `R3` — were diagnosis and design collapsed into one step? It was
-missing from the first release: it mapped to no check *and* no residue, so it had
-quietly become a condition graded by **nobody**. The independent attacker found it
-by counting the original conditions and getting seven where the release claimed six.
+- **R3** — were diagnosis and design collapsed into one step? Missing entirely from
+  the first release: it mapped to no check *and* no residue, so it had quietly become a
+  condition graded by **nobody**. An attacker found it by counting the original
+  conditions and getting seven where the release claimed six.
 
 These are printed on every run and assigned to the **independent attacker**, who is
 the only party positioned to judge them. The linter grades what is visible in the
 artifact, the attacker grades what is not, and the author grades neither.
 
-**Except the boundary is softer than that.** The attacker established R2 on this very
-release by running `stat` on file mtimes — evidence from *outside* the record. Git
-carries that evidence, so `--occurrence` recovers two conditions mechanically:
+**The boundary is softer than "invisible", though.** All three attackers established
+R2 by running `stat` and `git log` by hand — evidence from *outside* the record. So
+`--occurrence` gathers that timeline for them:
 
 ```bash
 ed-lint ed-log.md --occurrence     # reads git history, not the log's claims about itself
 ```
 
-- **O1** — did code land before the `EXECUTION:` handoff was recorded? (that is R2)
-- **O2** — was the record written *as* the run happened, or reconstructed afterwards?
-  A log that first appears after the commits it describes gated nothing.
+It prints when the record first appeared, when `EXECUTION:` first appeared, and every
+commit touching anything else, each marked *before* or *after* the record.
 
-Occurrence is uncheckable from the log **alone**; it becomes checkable the moment you
-admit independent evidence.
+**It returns no verdict, and that is a correction rather than a limitation.** An earlier
+version voted, and an attacker measured it wrong in both directions: GREEN on the
+maximal violation — every line of implementation committed the day *before* the record
+existed — and RED on a compliant run. Deciding R2 means knowing which commits are "the
+work" and which are "the record", and nothing in git says which is which. So R2 stays
+where the design always put it: with the attacker, who now gets a measured timeline
+instead of running `stat` by hand.
 
 A file with no recognisable ED blocks exits **DEAD**, never clean. "Found nothing
 wrong" and "evaluated nothing" are different results and are reported

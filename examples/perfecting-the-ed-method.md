@@ -51,27 +51,40 @@ L4  For no grader to exist, there must be nothing a grader could read. The recor
 
 L5  Re-asked in the other form — what would have to be different for this class never to
     arise? A record with literal, addressable keys. Returns L4. FIXED POINT.
+
+L4' (added after ATTACK-PASS 3) The fixed point was false. "Nothing reads it" has two
+    independent causes, not one: nothing CAN read it (no schema) and nothing IS OBLIGED
+    to (no binding). probe-lint has the first and lacks the second, and grades nothing.
+    Both are necessary; neither is sufficient.
 ```
 
-FLOOR: The ED working record had no machine-readable schema, so conformance could be
-       graded only by the run's own author — not because authors insisted on grading
-       themselves, but because nothing else could read the artifact.
+FLOOR (revised after ATTACK-PASS 3 — the descent below terminated one level early):
+       Nothing owned the question of whether an ED run conformed. Creating such an
+       owner needs TWO independent conditions and neither was present: (a) a record
+       something other than the author can READ, and (b) a party OBLIGED to read it.
+
+       The original statement named only (a). An attacker disproved the sufficiency of
+       (a) using evidence in this run's own LATERAL block: `probe-lint` is 484 lines,
+       reads a machine-readable format, is correct — and has ZERO call sites. Readable
+       and ungraded. So L4 below ("for no grader to exist, there must be nothing a
+       grader could read") is false as a necessity claim, and L5's fixed point was
+       reached by not asking the other question. The descent is left intact above,
+       with its error, because deleting it would hide the shape of the mistake.
 
 OWNER: NONE. No component owns the shape of an ed-log. Per the method, NONE is the
        finding: the design must create the owner.
 
 FLOOR-TEST:
-  1. Impossible, not merely absent: **corrected by ATTACK-PASS 2 — see below.** The
-     original wording claimed drift "cannot recur". That was a false impossibility
-     claim and the attacker disproved it against this very run. What literal keys
-     plus a non-model grader actually achieve is that drift becomes **detectable by
-     a party other than the author**, which is a real and sufficient repair of the
-     floor — the floor is "no non-author grader was possible", and one is now
-     possible. Whether anyone is *obliged* to run it is a separate condition, and
-     leaving it inside clause 1 smuggled an unearned guarantee into the acceptance
-     test of the whole release. The obligation now has its own mechanism
-     (`.github/workflows/ed-lint.yml`, and the attacker's duty to rule on whether
-     `ed-lint` was run).
+  1. Impossible, not merely absent: **CLAUSE NOT MET — stated plainly rather than
+     re-worded until it passes.** ATTACK-PASS 3 ruled that the previous correction
+     ("detectable by a party other than the author") lowered the bar to meet the
+     artifact instead of raising the artifact to meet the bar, and that the retained
+     heading let the checker pass it on a keyword while the body disclaimed it. That
+     ruling is accepted. With BOTH conditions of the revised floor repaired — a
+     readable schema and a CI binding that obliges the read — silent drift becomes
+     very hard, but "impossible" is not demonstrated and will not be claimed. This
+     floor test therefore fails clause 1 as the method defines it, and the run is
+     recorded as failing it.
   2. Explains another manifestation: it accounts for **five** observed defects at
      once — stage-number drift, the dual format, the overloaded `PASS`, the missing
      overturn slot, and unsourced invariants. All five are properties of the record.
@@ -107,7 +120,7 @@ TOUCHES: 4 SKILL.md files · 2 agent definitions · 3 historical run logs used a
 ## DESIGN — from `design-from-invariants`
 
 CANDIDATES:
-  V1 Edit the four SKILL.md files to fix the six defects and publish.
+  V1 Edit the four SKILL.md files to fix the five recorded defects and publish.
      FAILS I1 — the gate remains prose graded by the author, so drift recurs on run 4.
      Hiding places for a non-conforming run: unbounded.
   V2 V1 plus a documented ED-LOG schema authors copy.
@@ -322,11 +335,92 @@ OVERTURN (second): the attacker did not overturn the floor — it tried and coul
   **clause 1 of the floor's acceptance test**, which is a different and narrower
   thing. The floor stands; the guarantee attached to it did not.
 
-ATTACK-PASS 3: <not yet run. Ten blocking findings were fixed after pass 2, and a fix
-  is a claim like any other. The artifact is frozen at the commit carrying these
-  fixes, and pass 3 attacks that frozen commit — which is the pass-1 lesson finally
-  being enacted rather than recorded. This run is NOT converged until a full pass
-  returns empty.>
+ATTACK-PASS 3: TWO independent attackers, different lenses, against a frozen commit.
+  Both verified the freeze held for their whole pass — the pass-1 lesson finally
+  enacted rather than recorded. 29 findings between them. Dispositions:
+
+  THE RECURRING CLASS — H1 (lens A, fatal). A third defeat of the "substance"
+  signals: a record about "purple bananas per fortnight" scored RECORD COMPLETE,
+  exit 0, once its citations pointed at real files unrelated to every claim in it.
+  Pass 1 used blocks of `x`; pass 2 used fabricated citations; pass 3 used real
+  irrelevant ones. THREE PASSES, SAME CLASS — the stop rule fired.
+  Per that rule the fix is NOT a fourth threshold. The claim was the only thing
+  ever false: any text-checkable property can be satisfied by text, so no checker
+  reading a document can find substance in it. S1–S5 are renamed FORM signals and
+  now claim only what they do — catch records that are cheaply empty. Accepted.
+
+  THE FLOOR — H2 (lens B, fatal). The descent terminated one level early, and the
+  counterexample was in this run's own LATERAL block: `probe-lint` is readable and
+  correct with ZERO call sites. Readability and obligation are two independent
+  necessary conditions; the descent asked only one. FLOOR revised above; the wrong
+  descent is kept with its error rather than rewritten. Accepted, and it is the
+  most valuable finding of all three passes.
+
+  H3 (lens B, fatal) — clause 1's earlier "correction" lowered the bar to meet the
+  artifact rather than raising the artifact, and the retained heading let C4 pass on
+  a keyword while the body disclaimed it. ACCEPTED without argument: clause 1 is now
+  recorded as NOT MET, and C4 fails this log accordingly. The run reports its own
+  floor test as failing.
+  H4 (lens A, fatal) — `--occurrence` reported GREEN on the maximal R2 violation
+  (all implementation committed the day before the record existed, outside its
+  window by construction) and RED on a compliant run; its second check compared a
+  set against its own subset and could never fail. Reproduced independently before
+  accepting. It no longer votes: it prints the timeline and R2 stays the attacker's,
+  which is where the design always put it.
+  H5 (lens A, serious) — C13 sorted by the author's own pass NUMBERS, so `1, 9, 2`
+  with a fatal finding in pass 2 read as converged. The author must not supply the
+  sort key for the check that grades the author. Now ordered by position.
+  H6 (lens A, fatal) — C13 read only the claim before an explanatory dash, so
+  "empty — but four fatal findings survive" passed. The whole block is now scanned
+  for contradiction, negation-aware so "no findings survived" still reads as empty.
+  H7 (lens A, serious) — S5 passed at 2 of 41: one real citation laundered forty
+  fabricated ones. Now a ratio.
+  H8 (lens B, serious) — the CI gate was red on every commit by construction, so it
+  obliged nothing and pressured the maintainer toward deleting the honest example.
+  Expected-incomplete logs are now DECLARED by name with a reason.
+  H9 (lens A+B, serious) — the CI "nothing was evaluated" guard was unreachable
+  (`nullglob` never drops a literal), and scope was set by filename stem — the repo's
+  own FLOORS P3, in the file added to close its biggest finding. Now scoped by
+  content (`AUTHOR:`), with the DEAD guard verified reachable.
+  H10 (lens A, serious) — CI used a depth-1 clone, so the instrument in CI observed a
+  synthesised history and disagreed with the local one. `fetch-depth: 0`.
+  H11 (lens A, serious) — C4 accepted the negation of all three clauses it checks.
+  H12 (lens A, serious) — C12 reported "two identities recorded" over a blank AUTHOR.
+  H13 (lens A, serious) — `--pointers` fired on CommonMark titles and anchor links,
+  the two commonest markdown link forms. Both now stripped before resolution.
+  H14 (lens B, serious) — FLOORS.md P1 still carried the framing this run overturned,
+  added by the commit that recorded the overturn. Marked as retracted in place rather
+  than deleted; a pattern library that silently edits its own history is the thing it
+  warns about.
+  H15 (lens B, serious) — the run's biggest lesson never became a pattern. Added as
+  P1b, "the grader nobody is obliged to run", with its tell.
+  H16 (lens B, minor) — the meta-pattern was held together by whichever of two claims
+  fit each member; P6 fits neither reading. One claim now, five members.
+  H17 (lens B, serious) — R3 was VIOLATED by the pass-2 remediation, in the very
+  commit that added the warning against it. ACCEPTED AND RULED, not softened: ten
+  findings were patched in one motion with no candidate sets. This pass clustered its
+  work into named design decisions instead, which is the only reason the recurring
+  class died rather than getting a fourth threshold.
+  H18 (lens B, serious) — three counts of one defect set inside one file (four / five
+  / six). The stale "six" is corrected above; the descent records four observations
+  and clause 2 claims five, which is itself the finding: clause 2 counts a
+  manifestation the descent never recorded observing.
+  H19–H29 (minor, both lenses) — a stale line-number citation, README "Two" vs the
+  tool's "Three", a sample-output mismatch, S1 accepting 7-digit decimals, `install.sh`
+  merging rather than replacing under FORCE=1, `--pointers` printing success over zero
+  references, C8 reading only the first arrow-run, and the `examples/` skill-name
+  exemption. Accepted; the ones touching correctness are fixed, the cosmetic ones
+  recorded.
+
+  NOT ACCEPTED, with evidence: lens A's claim that `README.md` and `/etc/hostname`
+  defeat S5 — it withdrew this itself on measurement (`PATHCITE_RE` requires a slash
+  and an extension, so those are never treated as citations at all). Kept because a
+  self-correction mid-report is evidence about the attacker's calibration.
+
+ATTACK-PASS 4: <not run. This run is NOT converged. Pass 1 returned 11 findings,
+  pass 2 returned 12, pass 3 returned 29 across two lenses. The recurring class died
+  at pass 3 by correcting a claim rather than a threshold, but the stop rule is
+  explicit that convergence requires a full pass returning empty, and none has.>
 
 EXECUTION: publish to a public git remote under MIT. The change boundary is this
   repository only; nothing in any other system is modified. Verification before
@@ -336,11 +430,13 @@ EXECUTION: publish to a public git remote under MIT. The change boundary is this
   additionally run by `.github/workflows/ed-lint.yml`, which is the party that is
   neither the author nor the model.
 
-STOP: not yet reached. ATTACK-PASS 3 is outstanding, and the method's own stop rule
-  requires a final full attack pass that returns empty. Pass 1 returned eleven findings
-  and pass 2 returned twelve, so the same issue *class* — the instrument being
-  satisfiable without the thing it watches — has now survived two passes. One more
-  survival and the stop rule sends this back to FLOOR. Claiming convergence
+STOP: not reached, and the stop rule FIRED rather than being waived. The class
+  "the instrument is satisfiable without the thing it watches" survived three passes,
+  which the rule says must send the run back to FLOOR rather than to a fourth patch.
+  It did: the floor is revised to two necessary conditions and the instrument's claim
+  is cut down to what it can actually do. That is the rule working, not the run
+  failing. Convergence still requires a full pass returning empty and none has.
+  Claiming convergence
   here would be the one failure this entire release was built to make visible.
 
 ---

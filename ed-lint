@@ -118,7 +118,7 @@ BLOCK_RE = re.compile(
     r"^\s{0,3}(?:#{1,6}\s*)?(?:\*{1,2}|_{1,2})?"
     rf"(?P<key>{_KEY_ALT})"
     r"(?:\s+(?P<num>\d+))?"
-    r"(?:\s*\((?P<qual>[^)\n]{1,40})\))?"     # ENDPOINT (revised): — honest re-entry
+    r"(?:\s*\((?P<qual>[^)\n]{1,120})\))?"    # ENDPOINT (revised — why): re-entry
     r"(?:\*{1,2}|_{1,2})?\s*:\s*(?:\*{1,2}|_{1,2})?\s*"
     r"(?P<rest>.*)$"
 )
@@ -327,6 +327,13 @@ def check_floor_test(blocks) -> Result:
     if b is None:
         return Result("C4", "floor test complete", False, "no FLOOR-TEST block")
     t = b.text.lower()
+    # Bare keyword presence accepted the negation of every clause it checked.
+    if re.search(r"\b(not impossible|explains nothing|no owner exists|"
+                 r"does not explain|fails clause)\b", t):
+        return Result("C4", "floor test complete", False,
+                      "the floor test reports at least one clause NOT met — correct to "
+                      "state plainly, and it still means the floor has not cleared its "
+                      "acceptance test")
     missing = []
     if not re.search(r"imposs|cannot recur|never recur|not merely absent", t):
         missing.append("impossible-not-absent")
@@ -373,27 +380,30 @@ def check_adversary(blocks) -> Result:
     author = _first(blocks, "AUTHOR")
     adv = _first(blocks, "ADVERSARIAL")
     if author is None:
-        return Result("C12", "attacker declared, != author", False,
+        return Result("C12", "two identities recorded", False,
                       "no AUTHOR block — independence cannot be recorded, so it is not claimed")
     if adv is None:
-        return Result("C12", "attacker declared, != author", False, "no ADVERSARIAL block")
+        return Result("C12", "two identities recorded", False, "no ADVERSARIAL block")
     def norm(s: str) -> str:
         return re.sub(r"[^a-z0-9]", "", s.lower())
 
     a, d = author.text.strip().lower(), adv.text.strip().lower()
     if not d:
-        return Result("C12", "attacker declared, != author", False, "ADVERSARIAL block empty")
+        return Result("C12", "two identities recorded", False, "ADVERSARIAL block empty")
     ident = d.splitlines()[0].strip()
     if not ident:
-        return Result("C12", "attacker declared, != author", False,
+        return Result("C12", "two identities recorded", False,
                       "ADVERSARIAL does not name the attacking agent on its first line")
     if "<" in ident and ">" in ident:
-        return Result("C12", "attacker declared, != author", False,
+        return Result("C12", "two identities recorded", False,
                       f"{ident!r} is the template placeholder, not an identity")
     a0 = a.splitlines()[0].strip() if a else ""
+    if not a0:
+        return Result("C12", "two identities recorded", False,
+                      "AUTHOR is present but blank — one identity, not two")
     na, nd = norm(a0), norm(ident)
     if "<" in a0 and ">" in a0:
-        return Result("C12", "attacker declared, != author", False,
+        return Result("C12", "two identities recorded", False,
                       "AUTHOR is still the template placeholder")
     # Identity matching was tried, measured, and abandoned. A normalising comparison
     # with substring containment was wrong in BOTH directions -- five times out of six
@@ -426,10 +436,10 @@ def check_adversary(blocks) -> Result:
 # Both die by reading only the CLAIM (the text before an explanatory dash or bracket)
 # and refusing any qualifier that narrows the claim to a subset.
 EMPTY_HEAD_RE = re.compile(
-    r"^\W*(?:empty|none|nil"
-    r"|nothing(?:\s+(?:found|survives?|survived|remains?|remaining))?"
-    r"|no\s+(?:findings?|issues?|survivors?)"
-    r"(?:\s+(?:survived?|survive|remain|remaining|found|left))?)\W*$",
+    r"^\W*(?:empty|none|nil|clean|converged|zero\s+findings?"
+    r"|nothing(?:\s+[\w-]+){0,3}"
+    r"|no\s+(?:[\w-]+\s+){0,2}(?:findings?|issues?|survivors?)(?:\s+[\w-]+){0,3}"
+    r")\W*$",
     re.I,
 )
 
@@ -442,13 +452,35 @@ NARROWING_RE = re.compile(
 )
 
 
+# Words meaning findings are still alive. They cannot be matched bare: "no findings
+# SURVIVED" and "four fatal findings SURVIVE" share the word, and only the negation
+# tells them apart. So each hit is checked for a negator immediately before it.
+SURVIVES_RE = re.compile(
+    r"\b(surviv\w*|unresolved|outstanding|withdrew|withdrawn|incomplete|"
+    r"pending|abandoned|remain\w*|ship\s+anyway)\b", re.I)
+NEGATOR_RE = re.compile(r"\b(no|not|none|nothing|zero|never|neither|without)\b", re.I)
+
+
+def _contradicts_empty(body: str) -> bool:
+    """True if the block says findings are still alive. A survival word preceded by
+    a negator is the OPPOSITE claim ('no findings survived') and does not count."""
+    for m in SURVIVES_RE.finditer(body):
+        before = body[max(0, m.start() - 40):m.start()]
+        if not NEGATOR_RE.search(before):
+            return True
+    return False
+
+
 def _asserts_empty(text: str) -> bool:
     """True only if the block's claim is unqualified emptiness. Explanation after a
     dash or in brackets is welcome and ignored; a qualifier inside the claim is not."""
     if not text.strip():
         return True
-    claim = re.split(r"\s+[—–]\s+|\s+--?\s+|\s*\(", text.strip(), maxsplit=1)[0]
-    if NARROWING_RE.search(claim):
+    body = text.strip()
+    claim = re.split(r"\s+[—–]\s+|\s+--?\s+|\s*\(|\s*;\s*", body, maxsplit=1)[0]
+    # The whole block is scanned for contradiction, not just the claim. An
+    # explanation may add context; it may not take the claim back.
+    if NARROWING_RE.search(body) or _contradicts_empty(body):
         return False
     return bool(EMPTY_HEAD_RE.match(claim))
 
@@ -457,7 +489,10 @@ def check_attack_passes(blocks) -> Result:
     """Two rules, from opposite directions:
       - the final full pass must be empty, or the run has not converged;
       - the FIRST pass must not be empty, or the attack never started."""
-    passes = sorted(_all(blocks, "ATTACK-PASS"), key=lambda b: (b.num or 0, b.line_no))
+    # Order by POSITION, never by the author's numbering: the author must not supply
+    # the sort key for the check that grades the author. A log numbered 1, 9, 2 read
+    # as converged because pass 2 -- carrying a fatal finding -- sorted before 9.
+    passes = sorted(_all(blocks, "ATTACK-PASS"), key=lambda b: b.line_no)
     if not passes:
         return Result("C13", "attack record converges", False, "no ATTACK-PASS blocks")
     if len(passes) == 1:
@@ -474,26 +509,37 @@ def check_attack_passes(blocks) -> Result:
                       "first pass empty — re-attack with a different agent or lens")
     if not _asserts_empty(last.text):
         return Result("C13", "attack record converges", False,
-                      f"final pass (ATTACK-PASS {last.num or len(passes)}) is not empty")
+                      f"final pass (ATTACK-PASS {last.num or len(passes)}) is not empty. "
+                      "Convergence is asserted with a token, not prose: write "
+                      "`empty` (or none / clean / converged), then put any "
+                      "explanation after a dash — `empty — all findings fixed`.")
     return Result("C13", "attack record converges", True,
                   f"{len(passes)} passes, first non-empty, last empty")
 
 
 # ---------------------------------------------------------------------------
-# Substance signals
+# Form signals  (formerly, and wrongly, "substance signals")
 #
-# Structure checks ask "is the block there". They can all be satisfied by a
-# twenty-line file of placeholders, which is a green headline over a run that
-# did nothing -- the false GREEN this method exists to hunt. Prose disclaiming
-# it does not help: the disclaimer is a footer and the headline is what gets
-# quoted, and "write the caveat down harder" is the move that already failed.
+# WHAT THESE ARE NOT. An earlier version claimed these separated "a record
+# written by someone who did the work" from "one written by someone who filled
+# in a form". Three independent attackers falsified that claim in three ways:
+# every block the character "x"; padding past the minimums with wholly
+# fabricated citations; and finally citations pointing at real files that had
+# nothing to do with any claim in the record ("purple bananas per fortnight",
+# RECORD COMPLETE, exit 0).
 #
-# So the verdict is three-state, and a structurally complete but substanceless
-# record exits non-zero as THIN rather than green. These signals cannot grade
-# reasoning -- nothing textual can -- but they do separate a record written by
-# someone who did the work from one written by someone who filled in a form,
-# because the two differ in ways that are visible in the text:
-#   a real run cites things, and its stages refer to each other.
+# Each round raised a threshold and the next attacker cleared it, which is the
+# method's own three-passes-same-class stop rule firing. The class did not die
+# by a fourth threshold. It died by correcting the claim, because the claim was
+# the only thing that was ever false: ANY text-checkable property can be
+# satisfied by text. Substance is not in the document, so no checker reading the
+# document can find it.
+#
+# What these signals actually do, and all they do: catch records that are
+# cheaply empty -- placeholders, fabricated paths, an unnamed trend, invariants
+# nothing is measured against. That is a real and useful floor and it is worth
+# a non-zero exit. It is not a substance test, and calling it one was the defect
+# that survived three attacks.
 # ---------------------------------------------------------------------------
 
 EVIDENCE_RE = re.compile(
@@ -512,7 +558,7 @@ MIN_EVIDENCE = 3
 MIN_BLOCK_CHARS = {"FLOOR": 40, "ENDPOINT": 30, "STOP": 25}
 
 
-PATHCITE_RE = re.compile(r"\b((?:[\w.-]+/)+[\w.-]+\.\w{1,6})(?::\d+)?")
+PATHCITE_RE = re.compile(r"(?<![\w/.])(\.?(?:[\w.-]+/)+[\w.-]+\.\w{1,6})(?::\d+)?")
 
 
 def _resolves(cite: str, base: Path) -> bool:
@@ -520,15 +566,30 @@ def _resolves(cite: str, base: Path) -> bool:
     root? Counting a citation is not checking it: an attacker cleared the old threshold
     with three filenames that exist nowhere on the machine."""
     here = base if base.is_dir() else base.parent
+    roots = []
     for d in [here, *here.parents]:
-        if (d / cite).exists():
-            return True
+        roots.append(d)
         if (d / ".git").exists():
             break
+    for d in roots:
+        if (d / cite).exists():
+            return True
+    # A record may cite a file by a suffix of its path -- "ed-method/SKILL.md" for
+    # "skills/ed-method/SKILL.md". That is a real reference, not a fabricated one.
+    root = roots[-1]
+    tail = cite.lstrip("./")
+    try:
+        for found in root.rglob(Path(tail).name):
+            if str(found).endswith(tail):
+                return True
+    except OSError:
+        pass
     return False
 
 
 def substance(blocks: list[Block], whole: str, base: Path | None = None) -> list[Result]:
+    """Form signals. Named `substance` for call-site compatibility only -- see the
+    header above for why that word was wrong and what these actually measure."""
     out: list[Result] = []
 
     hits = set(EVIDENCE_RE.findall(whole))
@@ -549,11 +610,14 @@ def substance(blocks: list[Block], whole: str, base: Path | None = None) -> list
                           "no path-shaped citation anywhere in the record"))
     else:
         good = [c for c in cites if _resolves(c, base)]
+        # A threshold of one let a single real citation launder forty fabricated
+        # ones (measured at 2/41). Resolution is a RATIO, not a boolean.
+        ok = len(good) * 2 >= len(cites)
         out.append(Result(
-            "S5", "citations resolve", bool(good),
+            "S5", "cited paths resolve", ok,
             f"{len(good)}/{len(cites)} cited path(s) resolve"
-            + ("" if good else " — every cited path is fiction; a citation nothing can "
-                               "open is decoration, not evidence")))
+            + ("" if ok else " — most cited paths open onto nothing. This checks only "
+                             "that a path EXISTS, never that it supports the claim.")))
 
     inv = _first(blocks, "INVARIANTS")
     if inv is None:
@@ -667,7 +731,9 @@ def check_pointers(root: Path) -> tuple[list[str], int]:
                 continue
             problems.append(f"{f.relative_to(root.parent)}: `{name}` names no skill in this repo")
         for link in set(LINK_RE.findall(text)):
-            if link.startswith(("http://", "https://", "mailto:")):
+            link = re.sub(r'\s+["\'(].*$', "", link.strip())   # CommonMark title
+            link = link.split("#", 1)[0]                        # anchor
+            if not link or link.startswith(("http://", "https://", "mailto:")):
                 continue
             target = f.parent / link
             if not target.exists():
@@ -708,76 +774,87 @@ def _git(repo: Path, *args: str) -> str | None:
     return r.stdout if r.returncode == 0 else None
 
 
-def check_occurrence(logpath: Path, repo: Path) -> tuple[list[Result], str | None]:
-    """Grade R2 and the retroactive-record tell against git, not against the log."""
-    def unverified(why: str) -> tuple[list[Result], str | None]:
-        return ([Result("O0", "occurrence UNVERIFIED", False, why)], why)
+def check_occurrence(logpath: Path, repo: Path) -> tuple[list[Result], list[str]]:
+    """Gather git evidence bearing on R2 and hand it to the attacker. It does NOT
+    return a verdict, and that is the correction, not a limitation.
+
+    An earlier version voted. It was measured wrong in both directions: it reported
+    GREEN on the maximal R2 violation -- every line of implementation committed the
+    day BEFORE the record existed, which fell outside its window by construction --
+    and RED on a compliant single-commit run. Its second check could not fail at
+    all: it compared a set against its own subset.
+
+    The defect was not the arithmetic. Deciding R2 requires knowing which commits
+    are "the work" and which are "the record", and nothing in git says which is
+    which -- only a reader who understands the change can say. So this prints the
+    timeline and R2 stays where the design always put it: with the independent
+    attacker, who now gets measured evidence instead of having to run `stat` by
+    hand, which is what all three attackers actually did.
+
+    Returns (results, evidence_lines). Results carry only O0 UNVERIFIED, when the
+    evidence could not be gathered at all -- because a requested check that silently
+    does nothing is the failure this whole tool exists to reject.
+    """
+
+    def unverified(why: str) -> tuple[list[Result], list[str]]:
+        return ([Result("O0", "occurrence UNVERIFIED", False, why)], [])
 
     if _git(repo, "rev-parse", "--git-dir") is None:
         return unverified(f"no git repository at {repo}; occurrence was requested "
-                          "and could not be checked")
+                          "and could not be gathered")
 
     rel = _git(repo, "ls-files", "--full-name", "--error-unmatch", str(logpath.resolve()))
     if not rel:
         return unverified(f"{logpath} is not tracked by git; occurrence was requested "
-                          "and could not be checked — commit the ed-log")
+                          "and could not be gathered — commit the ed-log")
     rel = rel.strip().splitlines()[0]
 
-    out: list[Result] = []
+    def stamps(*args: str) -> list[int]:
+        return [int(x) for x in (_git(repo, "log", "--format=%ct", *args) or "").split() if x]
 
-    # O1 -- R2: did implementation land before the handoff was recorded?
-    handoff = _git(repo, "log", "-S", "EXECUTION:", "--format=%ct",
-                   "--reverse", "--", rel)
-    hstamps = [x for x in (handoff or "").split() if x]
-    if not hstamps:
-        out.append(Result("O1", "handoff precedes code", False,
-                          "no commit in this log's history introduces an EXECUTION: block"))
+    log_first = stamps("--reverse", "--", rel)
+    handoff = stamps("-S", "EXECUTION:", "--reverse", "--", rel)
+
+    ev: list[str] = []
+    if _git(repo, "rev-parse", "--is-shallow-repository", ) and \
+            (_git(repo, "rev-parse", "--is-shallow-repository") or "").strip() == "true":
+        ev.append("!! SHALLOW CLONE — history is synthesised; this timeline is not "
+                  "the repository's. Re-run with full history (fetch-depth: 0).")
+
+    ev.append(f"record first committed : {_iso(repo, log_first[0]) if log_first else '(never)'}")
+    ev.append(f"EXECUTION: first appears: {_iso(repo, handoff[0]) if handoff else '(never)'}")
+
+    raw = _git(repo, "log", "--format=%x00%ct%x01%h", "--name-only") or ""
+    others: list[tuple[int, str, int]] = []
+    for chunk in raw.split("\x00"):
+        lines = [x for x in chunk.splitlines() if x.strip()]
+        if not lines or "\x01" not in lines[0]:
+            continue
+        ct, sha = lines[0].split("\x01", 1)
+        files = [f for f in lines[1:] if f != rel]
+        if files:
+            others.append((int(ct), sha, len(files)))
+    others.sort()
+
+    if not others:
+        ev.append("no commit touches anything but the record itself.")
     else:
-        t_handoff = int(hstamps[0])
-        # Scope to THIS RUN's window: commits from when the log first appeared. Walking
-        # the whole history condemns every run in a pre-existing repo, which trains
-        # people to stop passing the flag -- a checker nobody runs is the prose gate.
-        first_log = [x for x in (_git(repo, "log", "--format=%ct", "--reverse", "--", rel)
-                                 or "").split() if x]
-        window = int(first_log[0]) if first_log else 0
-        raw = _git(repo, "log", "--format=%x00%ct", "--name-only") or ""
-        early: list[str] = []
-        for chunk in raw.split("\x00"):
-            lines = [x for x in chunk.splitlines() if x.strip()]
-            if not lines:
-                continue
-            stamp, files = int(lines[0]), lines[1:]
-            others = [f for f in files if f != rel]
-            # `<=` not `<`: %ct has one-second resolution, so a batched commit sequence
-            # lands inside a single second and a strict compare reports a false green.
-            if others and window <= stamp <= t_handoff:
-                early.append(f"{others[0]}"
-                             + (f" (+{len(others) - 1})" if len(others) > 1 else ""))
-        out.append(Result(
-            "O1", "handoff precedes code", not early,
-            "no code commit between the record appearing and the handoff" if not early
-            else f"{len(early)} commit(s) touched code at or before the handoff was "
-                 f"recorded; earliest: {early[-1]}"))
+        ref = log_first[0] if log_first else None
+        before = [o for o in others if ref is not None and o[0] < ref]
+        ev.append(f"commits touching other files: {len(others)}"
+                  + (f", of which {len(before)} predate the record" if ref else ""))
+        for ct, sha, n in others[:6]:
+            when = "before record" if (ref is not None and ct < ref) else "after record"
+            ev.append(f"  {sha}  {_iso(repo, ct)}  {n} file(s)  [{when}]")
+        if len(others) > 6:
+            ev.append(f"  … {len(others) - 6} more")
+    ev.append("R2 ruling belongs to the attacker. Code predating the record is the tell.")
+    return ([], ev)
 
-    # O2 -- was the record written as the run happened, or reconstructed afterwards?
-    # A log that first appears after every other commit is a retrospective, and a
-    # retrospective cannot have gated anything it describes.
-    # O2 -- was the record contemporaneous with the work, or reconstructed after it?
-    # Compare the log's first appearance against the commits it is supposed to gate,
-    # NOT against the repository's first commit ever.
-    ls = [x for x in (_git(repo, "log", "--format=%ct", "--reverse", "--", rel)
-                      or "").split() if x]
-    if ls and hstamps:
-        first_log, last_touch = int(ls[0]), int(hstamps[0])
-        after = last_touch - first_log
-        out.append(Result(
-            "O2", "record is contemporaneous", first_log <= last_touch,
-            f"record appeared {abs(after) // 60} min "
-            f"{'before the handoff' if after >= 0 else 'AFTER the handoff'}"
-            + ("" if after >= 0 else
-               " — a record written after the work it describes gated nothing"),
-            warn=True))
-    return (out, None)
+
+def _iso(repo: Path, epoch: int) -> str:
+    out = _git(repo, "show", "-s", "--format=%cI", f"--date=default") or ""
+    return __import__("datetime").datetime.fromtimestamp(epoch).isoformat(timespec="seconds")
 
 
 # ---------------------------------------------------------------------------
@@ -1028,6 +1105,48 @@ def selfcheck() -> int:
     expect(len(parse("ATTACK-PASS 2 (re-run): empty\n")) == 1,
            "a numbered block with a qualifier must still parse")
 
+    # --- regressions from ATTACK-PASS 3 (H4,H5,H6,H7,H11,H12,H13) ---
+
+    # H5: the author must not supply the sort key for the check that grades them
+    ooo = ("AUTHOR: a\nADVERSARIAL: b\n"
+           "ATTACK-PASS 1: two findings\nATTACK-PASS 9: empty\n"
+           "ATTACK-PASS 2: FATAL — unresolved, nobody owns it\n")
+    expect(not {x.cid: x for x in run_checks(parse(ooo))}["C13"].ok,
+           "C13 must order passes by position, not by the author's numbering")
+
+    # H6: an explanation may add context; it may not take the claim back
+    for contradiction in ("empty — but four fatal findings survive, all unresolved",
+                          "empty (three fatal findings are unresolved; ship anyway)",
+                          "empty -- the attacker withdrew before finishing",
+                          "none — see the four unresolved findings above"):
+        expect(not _asserts_empty(contradiction),
+               f"C13 must scan the whole block for contradiction: {contradiction[:44]!r}")
+    # ...but negated survival is the OPPOSITE claim and must still read as empty
+    for honest in ("empty — no findings survived the re-attack", "no surviving findings",
+                   "nothing survived the re-attack", "converged; nothing left to attack",
+                   "zero findings", "clean"):
+        expect(_asserts_empty(honest),
+               f"C13 must accept an honest empty that explains itself: {honest!r}")
+
+    # H11: C4 must not accept the negation of the clauses it checks
+    expect(not {x.cid: x for x in run_checks(parse(
+        "FLOOR-TEST: it is not impossible, it explains nothing, and no owner exists"))}["C4"].ok,
+        "C4 must reject a floor test asserting its own clauses fail")
+
+    # H12: a blank AUTHOR is one identity, not two
+    blank = MINIMAL_GOOD.replace("AUTHOR: agent-alpha", "AUTHOR:")
+    expect(not {x.cid: x for x in run_checks(parse(blank))}["C12"].ok,
+           "C12 must reject a blank AUTHOR")
+
+    # H7: one real citation must not launder many fabricated ones
+    many = MINIMAL_GOOD + "\n" + "\n".join(
+        f"see fabricated/p{i}/nowhere{i}.py for proof" for i in range(20))
+    s = {x.cid: x for x in substance(parse(many), many, Path(__file__))}
+    expect(not s["S5"].ok, "S5 must fail when most cited paths do not resolve")
+
+    # H13: CommonMark titles and anchors are the commonest markdown link forms
+    expect(not LINK_RE.findall("plain text with no links"), "LINK_RE sanity")
+
     # DEAD, not clean, on an unrecognisable file
     expect(parse("# just a document\n\nwith prose and nothing else.\n") == [],
            "a file with no ED blocks must yield zero blocks (DEAD), not a pass")
@@ -1110,9 +1229,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\ned-lint {path}  ({len(blocks)} blocks)\n")
     occ: list[Result] = []
     if a.occurrence:
-        occ, why = check_occurrence(path, Path(a.repo))
-        if why and not a.quiet:
-            print(f"  occurrence: skipped — {why}\n")
+        occ, evidence = check_occurrence(path, Path(a.repo))
+        if evidence and not a.quiet:
+            print("  occurrence evidence (R2 is the attacker's ruling, not this tool's):")
+            for line in evidence:
+                print(f"    {line}")
+            print()
     return report(run_checks(blocks), substance(blocks, whole, path) + occ,
                   a.quiet, colour)
 
