@@ -1,0 +1,200 @@
+# The ED Method
+
+A procedure for the class of problem where the obvious fix is correct and you
+will still be back here in a month.
+
+Four skills for [Claude Code](https://code.claude.com) and any harness that reads
+`SKILL.md` files, plus `ed-lint` — a single-file checker with no dependencies
+that grades whether a run actually happened.
+
+---
+
+## The problem it solves
+
+Most engineering discipline verifies that a thing **works**. Almost nothing
+verifies it is the **right** thing, built in the right place. So when a gate says
+"tests pass", the cheapest way to satisfy it is the narrowest fix that satisfies
+the criteria — and a genuine structural fix is strictly *riskier* against that
+gate, because it presents more surface to fail on.
+
+Anti-reward-hacking machinery therefore selects **against** root-level fixes.
+Adding another gate cannot repair it: "is this the best design?" is unfalsifiable
+and gets gamed harder. The repair is to move the check **before** the fix is
+chosen. That is what this is.
+
+## The loop
+
+```
+SYMPTOM -> FLOOR -> DESIGN -> TREND -> LATERAL -> ATTACK -> CONVERGE
+              ^        ^                   |         |
+              +--------+-------------------+---------+
+                  (findings re-enter the stage they attack)
+```
+
+| stage | what it does | the failure it prevents |
+|---|---|---|
+| **FLOOR** | trace necessary conditions down to the lowest actionable cause | fixing a symptom that explains one thing and recurs |
+| **DESIGN** | rebuild bottom-up from sourced invariants, smallest first | patching around the cause instead of at it |
+| **TREND** | name one **countable** quantity across candidates, extrapolate to its limit | stopping at the third-best answer because it was next |
+| **LATERAL** | search project state for the same floor elsewhere | fixing one instance of a class |
+| **ATTACK** | a **different agent** tries to break it | the author certifying their own blind spot |
+| **CONVERGE** | iterate until a full attack pass is empty | shipping on the first pass that felt fine |
+
+The stage that pays for the method is **TREND**. Candidates usually form a
+lineage — V1 the obvious fix, V2 the smallest thing that survives V1's downstream
+failure, V3 the smallest invariant-complete answer — and that lineage has a
+*direction*. Name the quantity that moves (`policy locations: 4 -> 4 -> 1`),
+evaluate its **limit**, and the limit is frequently a larger and better answer
+than any candidate on the list. It is reached by following the vector, not by
+designing it. Twenty iterations of hill-climbing on V1 never arrive there.
+
+---
+
+## Install
+
+```bash
+git clone https://github.com/seattled23/ed-method
+cd ed-method
+./install.sh            # copies skills into ~/.claude/skills, ed-lint into ~/.local/bin
+```
+
+Or do it by hand — there is nothing clever in the installer:
+
+```bash
+cp -r skills/* ~/.claude/skills/
+cp ed-lint ~/.local/bin/ && chmod +x ~/.local/bin/ed-lint
+```
+
+Then, in a session:
+
+> use the ed-method skill on this — the same deploy failure has come back three times
+
+## Use
+
+Copy [`ED-LOG.template.md`](ED-LOG.template.md) into `ed-log.md` at your task
+root, fill it in as the run proceeds, and before calling the run done:
+
+```bash
+ed-lint ed-log.md
+```
+
+```
+  [ ok ] C1   symptom recorded           SYMPTOM @ line 11
+  [ ok ] C2   floor stated               FLOOR @ line 55
+  [FAIL] C8   trend is countable         no numeric sequence (want e.g. `12 -> 6 -> 1`)
+  [FAIL] C12  attacker is not author     attacker == author ('agent-alpha')
+  ...
+RECORD INCOMPLETE — 2/15 checks failed
+```
+
+---
+
+## What `ed-lint` is, and what it is not
+
+It grades the **record**, not the **reasoning**.
+
+A run can pass all fifteen checks and still rest on a wrong floor, a manufactured
+trend, or a design nobody should ship. Nothing in a text checker can see that.
+Green means *this run left behind a complete, checkable record* — it does not mean
+*this run was right*, and it must never be quoted as though it did.
+
+Two of the method's anti-hollow conditions are properties of the *process* rather
+than the *artifact*, so they are invisible here by construction:
+
+- **R1** — was a component skill re-run through some other workflow instead of
+  being invoked once and preserved?
+- **R2** — did implementation begin before the execution handoff?
+
+These are printed on every run and assigned to the **independent attacker**, who
+is the only party positioned to judge them. That hand-off is the design, not a
+gap in it: the linter grades what is visible in the artifact, the attacker grades
+what is not, and the author grades neither.
+
+A file with no recognisable ED blocks exits **DEAD**, never clean. "Found nothing
+wrong" and "evaluated nothing" are different results and are reported
+differently — a checker that cannot tell you which one it hit is the failure it
+was written to prevent.
+
+---
+
+## Why the checker exists at all
+
+The anti-hollow gate used to be a paragraph in the method's own documentation,
+evaluated by whoever had just written the run it was grading.
+
+That is the exact floor this method is best at finding — *the author and the
+grader are the same party* — sitting inside the method. And it behaved the way
+that floor always behaves. Across three real runs, the log drifted from its own
+written contract in three different directions: stale stage numbers pointing into
+a document whose stages had been renumbered, two competing log formats, and one
+keyword (`PASS`) that meant "the author iterated" in one run and "the adversary
+attacked" in another. Nothing noticed, because nothing was reading.
+
+Writing the contract down harder was already the thing that had failed. So the
+gate became an executable that is not the model.
+
+**On those three runs, honestly.** They fail the current gate 7, 11, and 8 of 15
+checks — but mostly on *labels*, not on absent work. Two of them did the
+three-clause floor test correctly under a heading (`### Floor test`) that no
+checker could find. That is the finding, and it is a smaller one than "the runs
+were hollow": the method's reasoning was sound and its record was unreadable, so
+conformance was unenforceable and drifted. Three runs is also a small sample from
+one team. Take the numbers for what they are.
+
+**On stage numbers.** Stages here are named, never numbered. Numbering looked
+harmless and produced the single most common drift in this method's history: a
+run referring to "stage 7" against a document whose stages stopped at 5, because
+a stage had been inserted in between and every downstream reference went stale in
+silence. Names survive insertion.
+
+---
+
+## The skills
+
+| | |
+|---|---|
+| [`ed-method`](skills/ed-method/SKILL.md) | the controller — ordering, trend, lateral, convergence, stop rule |
+| [`find-causal-floor`](skills/find-causal-floor/SKILL.md) | read-only diagnosis, symptom to verified floor plus sourced invariants |
+| [`design-from-invariants`](skills/design-from-invariants/SKILL.md) | read-only design, floor to smallest invariant-complete architecture |
+| [`ed-attack`](skills/ed-attack/SKILL.md) | the independent adversarial pass — **never run it on your own work** |
+
+Each is usable alone. `find-causal-floor` on its own is a good incident-diagnosis
+skill; `ed-attack` on its own is a good pre-ship review. The full loop is for when
+a locally correct answer would cost you a second pass.
+
+[`skills/ed-method/worked-example.md`](skills/ed-method/worked-example.md) has two
+complete runs as narrative — one on code, one on a rule.
+[`examples/`](examples/) has this repo's own run, in the canonical format, which
+is the one to copy.
+
+## When *not* to run it
+
+A mechanical one-file, one-caller change. ED costs real attention, and spending
+it on a rename is how a method gets a reputation for ceremony. The trigger list
+is in the skill; if none of it fires, just do the work.
+
+## Portability
+
+Nothing here depends on a particular harness, language, repo layout, or CI. The
+skills name a **governed executor** for the implementation handoff — a contract
+runner, a task system, or a human with the change boundary attached. Wire it to
+whatever you have.
+
+`ed-lint` is Python 3.9+, standard library only, no install step.
+
+```bash
+./ed-lint --selfcheck             # built-in assertions
+./ed-lint --pointers skills/      # every referenced skill and link resolves
+```
+
+The second one exists because a method that documents a component it does not
+ship is how a contract silently loses a stage — the reader follows the pointer
+into nothing.
+
+---
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+David Everett + Sōren Vale
