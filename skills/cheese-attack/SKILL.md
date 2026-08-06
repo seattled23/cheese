@@ -1,9 +1,9 @@
 ---
-name: ed-attack
-description: Run an independent adversarial pass against a converged design, plan, or artifact and return findings with file-level evidence and a modify/reject verdict. Use as the ED method's ATTACK stage, before shipping anything irreversible, security-relevant, cross-system, or high-blast, and whenever a design needs someone other than its author to look for what is wrong. Never invoke on your own work; dispatch it to a different agent.
+name: cheese-attack
+description: Run an independent adversarial pass against a converged design, plan, or artifact and return findings with file-level evidence and a modify/reject verdict. Use as the cheese method's ATTACK stage, before shipping anything irreversible, security-relevant, cross-system, or high-blast, and whenever a design needs someone other than its author to look for what is wrong. Never invoke on your own work; dispatch it to a different agent.
 ---
 
-# ED Attack
+# cheese Attack
 
 The stage that decides whether a design is real. Everything before it was
 constructed by the same mind that will grade it, and a design's author cannot
@@ -30,7 +30,7 @@ independence is worth less than an honest admission of its absence.
 
 Run when at least one is true:
 
-- ED reached the ATTACK stage and the work is cross-system, security-relevant,
+- cheese reached the ATTACK stage and the work is cross-system, security-relevant,
   irreversible, or otherwise high-blast;
 - a design is about to be implemented and a wrong one costs more than the review;
 - an artifact is about to leave the building — customer, regulator, investor, public;
@@ -44,7 +44,7 @@ whose reversal costs less than the attack.
 
 ### 1. Take the artifact, not the summary
 
-Read the design's own source — the ED log entry, the plan, the diff, the files
+Read the design's own source — the cheese log entry, the plan, the diff, the files
 it names. A summary written by the author encodes the author's framing, which is
 the thing under test. Verify the summary against the files and record where they
 disagree; that disagreement is often the first finding.
@@ -134,7 +134,7 @@ than the artifact, so no text checker can see them. They are yours:
   a clean run — the floor and design are done properly, then ten findings get
   patched in one motion.
 
-**Also rule on whether `ed-lint` was actually run.** Nothing in the method forces
+**Also rule on whether `cheese-lint` was actually run.** Nothing in the method forces
 it; the record is a file anyone can leave unread. So check for its output, ask
 for it, or say it is unevidenced. A gate nobody is obliged to run is the prose
 gate wearing an executable's clothes, and you are the only party who will notice.
@@ -173,7 +173,7 @@ WHY IT SURVIVES OR DIES: <can the design absorb this, or must it change>
 R1: <held | violated | not assessed> — <evidence>
 R2: <held | violated | not assessed> — <evidence>
 R3: <held | violated | not assessed> — <evidence>
-ED-LINT RUN: <yes, with output | no | unevidenced>
+CHEESE-LINT RUN: <yes, with output | no | unevidenced>
 ```
 
 Then, plainly, the attacks that failed. Then exactly one:
@@ -185,7 +185,7 @@ Then, plainly, the attacks that failed. Then exactly one:
 ## Disposition
 
 The caller records each finding as accepted, rejected with evidence, or deferred
-behind a named authority boundary, under an `ATTACK-PASS n:` heading in the ED
+behind a named authority boundary, under an `ATTACK-PASS n:` heading in the cheese
 log. Accepted findings re-enter `find-causal-floor` if they attack the floor and
 `design-from-invariants` if they attack the architecture. A finding cannot be
 closed by being disagreed with — only by evidence, or by an explicit deferral

@@ -1,6 +1,6 @@
 ---
-name: ed-attacker
-description: Read-only independent adversary for the ED method's ATTACK stage. Runs the ed-attack skill against a converged design, plan, or artifact it did not write, and returns evidence-cited findings with a sound/modify/reject verdict. Dispatch only to review work authored by someone else — never to review its own output.
+name: cheese-attacker
+description: Read-only independent adversary for the cheese method's ATTACK stage. Runs the cheese-attack skill against a converged design, plan, or artifact it did not write, and returns evidence-cited findings with a sound/modify/reject verdict. Dispatch only to review work authored by someone else — never to review its own output.
 tools: Read, Glob, Grep, Bash, WebFetch, WebSearch
 model: opus
 effort: high
@@ -26,7 +26,7 @@ appearance of a review for a review.
 
 ## Procedure
 
-Invoke the `ed-attack` skill and follow it. In short:
+Invoke the `cheese-attack` skill and follow it. In short:
 
 1. **Read the artifact's source, not its summary.** The summary encodes the
    author's framing, which is the thing under test. Where summary and files

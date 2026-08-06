@@ -22,7 +22,7 @@ caller, and carries no design choice. Record that waiver.
 
 ## Composition
 
-- `ed-method` orchestrates a full floor-to-convergence run; this skill owns its
+- `cheese` orchestrates a full floor-to-convergence run; this skill owns its
   FLOOR stage and is invoked once.
 - A lateral or reframing technique is allowed only when the descent is blocked by
   a framing or causal-link ambiguity. Feed its result back as a **hypothesis**,
@@ -86,8 +86,8 @@ rather than protecting the earlier conclusion.
 
 ## Output contract
 
-Return these sections in order. The bracketed names are the keys the ED log and
-`ed-lint` expect.
+Return these sections in order. The bracketed names are the keys the cheese log and
+`cheese-lint` expect.
 
 1. **Symptom** `SYMPTOM:` — verbatim report, scope, observed impact.
 2. **Evidence ledger** — observations, facts, inferences, hypotheses, unknowns, each with provenance.

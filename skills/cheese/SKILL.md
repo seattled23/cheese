@@ -1,29 +1,29 @@
 ---
-name: ed-method
-description: Run a problem from causal floor to adversarial convergence when a locally correct fix would need a second pass. Use for a failure class that has recurred, ownership or policy that conflicts across systems, a change with security, data-integrity or irreversible risk, or an explicit request for root-cause work, a first-principles overhaul, or "the ED method". Orders the stages, extrapolates the trend to its endpoint, sweeps laterally, dispatches an independent attack, and holds the stop rule. Skip for a mechanical one-file, one-caller change.
+name: cheese
+description: Run a problem from causal floor to adversarial convergence when a locally correct fix would need a second pass. Use for a failure class that has recurred ("this is the third time", "didn't we fix this"), a fix that only turns the check green without addressing the cause, ownership or policy that conflicts across systems, a change with security, data-integrity or irreversible risk, or an explicit request for root-cause work, a first-principles overhaul, or "cheese". Orders the stages, extrapolates the trend to its endpoint, sweeps laterally, dispatches an independent attack, and holds the stop rule. Skip for a mechanical one-file, one-caller change.
 ---
 
-# ED Method
+# cheese
 
-ED is the controller for problems where a locally correct answer is likely to
+cheese is the controller for problems where a locally correct answer is likely to
 need a second pass. It owns ordering, trend extrapolation, lateral search,
 independent attack, convergence, and the stop rule.
 
 It does not own causal diagnosis or base architecture design. Those belong to
-`find-causal-floor` and `design-from-invariants`, which ED invokes once each and
-whose output it preserves rather than regenerating. An ED that re-derives the
+`find-causal-floor` and `design-from-invariants`, which cheese invokes once each and
+whose output it preserves rather than regenerating. An cheese that re-derives the
 floor is not a controller, it is a second opinion arguing with the first.
 
 ## Trigger
 
-Run ED when at least one is true:
+Run cheese when at least one is true:
 
 - the same failure class has recurred;
 - ownership or policy conflicts across systems, harnesses, or repositories;
 - the proposed fix carries security, data-integrity, or irreversible risk;
-- someone explicitly asks for the floor, first principles, or ED.
+- someone explicitly asks for the floor, first principles, or cheese.
 
-Skip a mechanical one-file, one-caller change. ED costs a real amount of
+Skip a mechanical one-file, one-caller change. A cheese run costs a real amount of
 attention and spending it on a rename is how a method gets a reputation for
 ceremony.
 
@@ -44,9 +44,9 @@ SYMPTOM -> FLOOR -> DESIGN -> TREND -> LATERAL -> ATTACK -> CONVERGE
 
 ## Working artifact
 
-Every run appends one record to `ed-log.md` at the task root, in the exact
-format of [ED-LOG.template.md](../../ED-LOG.template.md). The format is not a
-style preference. It is the input to `ed-lint`, which is the only thing standing
+Every run appends one record to `cheese-log.md` at the task root, in the exact
+format of [CHEESE-LOG.template.md](../../CHEESE-LOG.template.md). The format is not a
+style preference. It is the input to `cheese-lint`, which is the only thing standing
 between this method and the failure it is best at diagnosing.
 
 The artifact holds concise evidence and decision rationale. It is not a
@@ -98,7 +98,7 @@ express its candidates as a lineage when the evidence supports one:
 - **V3** the smallest invariant-complete architecture.
 
 The design skill owns candidate construction, the invariant map, minimality, and
-the execution handoff. ED does not generate a second candidate set. If design
+the execution handoff. cheese does not generate a second candidate set. If design
 evidence contradicts the floor, that evidence goes back to FLOOR. Protecting an
 earlier diagnosis because it is yours is the failure this whole method exists to
 prevent, and it is not less of one for happening at this stage.
@@ -119,7 +119,7 @@ TREND: places a "did nothing" can hide — 12 -> 6 -> 1
 
 An adjective is not a trend. "Increasingly simpler" cannot be extrapolated,
 cannot be falsified, and cannot produce an endpoint; it is the sound a trend
-makes when nobody counted. `ed-lint` rejects it.
+makes when nobody counted. `cheese-lint` rejects it.
 
 Evaluate the **limit** of that quantity directly as `ENDPOINT:`. This is the
 stage that pays for the method — the endpoint is frequently a different and
@@ -177,11 +177,11 @@ of anecdotes; the pattern is what makes the next run cheaper.
 
 ### ATTACK — someone else, or it did not happen
 
-Invoke `ed-attack`, dispatched to a **different agent**. That skill owns the
-attack contract; ED hands over the converged artifact and the floor and does not
+Invoke `cheese-attack`, dispatched to a **different agent**. That skill owns the
+attack contract; cheese hands over the converged artifact and the floor and does not
 restate it.
 
-Running `ed-attack` inside the authoring agent does not count as having run it.
+Running `cheese-attack` inside the authoring agent does not count as having run it.
 A self-attack is not a weak signal, it is a false one: it reports the shape of a
 review while sharing every assumption the review existed to test.
 
@@ -237,7 +237,7 @@ The stop rule, in full:
 Then verify build, tests, integration obligations, observability, rollback, and
 manual-step ownership. Hand implementation to a governed executor — a contract
 runner, a task system, or a human with the change boundary attached — and record
-it as `EXECUTION:`. **ED is read-only until that handoff.**
+it as `EXECUTION:`. **cheese is read-only until that handoff.**
 
 `STOP:` states why another pass has no expected value. "We ran out of time" is a
 legitimate stop and must be written as itself, not laundered into "converged".
@@ -254,20 +254,20 @@ expensive failure by a wide margin.
 
 ## Anti-hollow gate
 
-Run `ed-lint ed-log.md` before the run counts as complete.
+Run `cheese-lint cheese-log.md` before the run counts as complete.
 
 ```bash
-ed-lint ed-log.md
+cheese-lint cheese-log.md
 ```
 
 The gate used to be a paragraph in this file, evaluated by whoever had just
 written the run it was grading. Three real runs each drifted from it in a
 different direction and nothing noticed, because nothing was reading. That is
-the same author-is-the-grader floor ED is best at finding, sitting inside ED.
+the same author-is-the-grader floor cheese is best at finding, sitting inside cheese.
 
-`ed-lint` grades the **record**, not the reasoning. A green result means the run
+`cheese-lint` grades the **record**, not the reasoning. A green result means the run
 left a complete, checkable record — it does not mean the run was right, and it
-must never be quoted as though it did. The reasoning is what `ed-attack` grades,
+must never be quoted as though it did. The reasoning is what `cheese-attack` grades,
 which is why the attacker is a different agent and why R1, R2 and R3 are theirs.
 
 ## Composition
@@ -276,12 +276,12 @@ which is why the attacker is a different agent and why R1, R2 and R3 are theirs.
 |---|---|
 | `find-causal-floor` | diagnosis: symptom to verified floor plus sourced invariants |
 | `design-from-invariants` | design: floor to smallest invariant-complete architecture |
-| `ed-attack` | the independent adversarial pass |
-| `ed-method` | ordering, trend, lateral, convergence, the stop rule |
-| `ed-lint` | the executable anti-hollow gate over the record |
+| `cheese-attack` | the independent adversarial pass |
+| `cheese` | ordering, trend, lateral, convergence, the stop rule |
+| `cheese-lint` | the executable anti-hollow gate over the record |
 
 [worked-example.md](worked-example.md) has two complete runs, as narrative. It
-illustrates the reasoning; [ED-LOG.template.md](../../ED-LOG.template.md) defines
+illustrates the reasoning; [CHEESE-LOG.template.md](../../CHEESE-LOG.template.md) defines
 the format. When they differ, the template is the format.
 
 ---

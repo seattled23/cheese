@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the ED method: four skills, two agents, and the ed-lint gate.
+# Install the cheese method: four skills, two agents, and the cheese-lint gate.
 #
 #   ./install.sh                    # refuses to overwrite anything that exists
 #   FORCE=1 ./install.sh            # overwrite, after printing what it replaces
@@ -23,7 +23,7 @@ done
 for f in "$here"/agents/*.md; do
   [ -e "$agents_dir/$(basename "$f")" ] && conflicts+=("$agents_dir/$(basename "$f")")
 done
-[ -e "$bin_dir/ed-lint" ] && conflicts+=("$bin_dir/ed-lint")
+[ -e "$bin_dir/cheese-lint" ] && conflicts+=("$bin_dir/cheese-lint")
 
 if [ ${#conflicts[@]} -gt 0 ]; then
   printf 'already exists:\n'
@@ -38,12 +38,12 @@ fi
 mkdir -p "$skills_dir" "$agents_dir" "$bin_dir"
 cp -r "$here"/skills/* "$skills_dir"/
 cp "$here"/agents/*.md "$agents_dir"/
-install -m 0755 "$here"/ed-lint "$bin_dir"/ed-lint
+install -m 0755 "$here"/cheese-lint "$bin_dir"/cheese-lint
 
-echo "skills  -> $skills_dir/{ed-method,ed-attack,find-causal-floor,design-from-invariants}"
-echo "agents  -> $agents_dir/{ed-analyst,ed-attacker}.md"
-echo "ed-lint -> $bin_dir/ed-lint"
+echo "skills  -> $skills_dir/{cheese,cheese-attack,find-causal-floor,design-from-invariants}"
+echo "agents  -> $agents_dir/{cheese-analyst,cheese-attacker}.md"
+echo "cheese-lint -> $bin_dir/cheese-lint"
 
-command -v ed-lint >/dev/null 2>&1 ||
-  echo "note: $bin_dir is not on your PATH; run it as $bin_dir/ed-lint or add the dir."
+command -v cheese-lint >/dev/null 2>&1 ||
+  echo "note: $bin_dir is not on your PATH; run it as $bin_dir/cheese-lint or add the dir."
 echo "restart your harness so it picks up the new skills and agents."

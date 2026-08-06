@@ -269,7 +269,7 @@ so it cannot have caught anything, and its agreement is evidence of nothing.
 name a moment when the record said "stop".
 
 **Repair shape.** Write the record *as* the run proceeds, and check contemporaneity from
-outside the record — `ed-lint --occurrence` reads git history rather than the log's own
+outside the record — `cheese-lint --occurrence` reads git history rather than the log's own
 claims about itself.
 
 **Instances.**

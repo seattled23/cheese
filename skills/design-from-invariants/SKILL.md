@@ -18,7 +18,7 @@ defended as one.
 
 ## Composition
 
-- `ed-method` orchestrates this skill after `find-causal-floor`; reuse the
+- `cheese` orchestrates this skill after `find-causal-floor`; reuse the
   diagnostic handoff verbatim instead of descending again.
 - A lateral or reframing technique is allowed only to expose a missing
   relationship or a genuinely different mechanism.
@@ -60,7 +60,7 @@ defended as one.
    Where the evidence supports it, build them as a **lineage** rather than a
    menu — V1 the obvious symptom-level answer, V2 the smallest thing that
    survives V1's downstream failure, V3 the smallest invariant-complete answer.
-   A lineage has a direction, and that direction is what the ED method's TREND
+   A lineage has a direction, and that direction is what the cheese method's TREND
    stage extrapolates. A menu does not, and the honest report of a menu is
    `TREND: NONE`.
 
@@ -83,8 +83,8 @@ defended as one.
 
 ## Output contract
 
-Return these sections in order. The bracketed names are the keys the ED log and
-`ed-lint` expect.
+Return these sections in order. The bracketed names are the keys the cheese log and
+`cheese-lint` expect.
 
 1. **Input gate** — verified floor, scope, evidence, owner, and any blocking input defect.
 2. **Constraint ledger** — retained invariants and rejected incidental constraints, with sources and reasons.

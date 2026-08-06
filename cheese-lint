@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""ed-lint — grade an ED run's RECORD against the method's anti-hollow contract.
+"""cheese-lint — grade an cheese run's RECORD against the method's anti-hollow contract.
 
 WHAT
-    Reads an ed-log (the working artifact of one ED run) and checks that every
+    Reads an cheese-log (the working artifact of one cheese run) and checks that every
     stage the method requires is actually present, sourced, and shaped the way
     the contract says. Reports a per-check verdict and a single exit code.
 
-    Second mode, `--pointers DIR`, checks that every skill and file an ED skill
+    Second mode, `--pointers DIR`, checks that every skill and file an cheese skill
     references actually resolves inside the released artifact.
 
 WHY THIS EXISTS
-    The ED method's working record had no machine-readable schema. Every stage
+    The cheese method's working record had no machine-readable schema. Every stage
     was prose under whatever heading its author chose, so no party other than the
     author could grade whether a run conformed -- not because authors insisted on
     grading themselves, but because nothing else could read the artifact.
@@ -38,7 +38,7 @@ WHAT THIS DOES *NOT* DO -- read this before trusting a green result
 
     A run can satisfy every check here and still rest on a wrong floor, a
     manufactured trend, or a design nobody should ship. Nothing in a text linter
-    can see that. A green ed-lint means "this run left behind a complete,
+    can see that. A green cheese-lint means "this run left behind a complete,
     checkable record" -- it does not mean "this run was right", and it must
     never be quoted as though it did.
 
@@ -55,7 +55,7 @@ WHAT THIS DOES *NOT* DO -- read this before trusting a green result
     grade them. That hand-off is the design, not a gap in it.
 
 FAIL-VISIBLE, NOT FAIL-OPEN
-    A file with no recognised ED blocks exits DEAD (2), never clean. "Found
+    A file with no recognised cheese blocks exits DEAD (2), never clean. "Found
     nothing wrong" and "evaluated nothing" are different results and are
     reported differently. A checker that cannot tell you which one it hit is
     the failure it was written to prevent.
@@ -69,12 +69,12 @@ EXIT CODES
     3  usage error
 
 USAGE
-    ed-lint ed-log.md
-    ed-lint ed-log.md --quiet          # verdict lines only
-    ed-lint --init                     # write a blank ed-log.md skeleton
-    ed-lint ed-log.md --occurrence     # also check R2 against real git history
-    ed-lint --pointers skills/         # every referenced skill/file resolves
-    ed-lint --selfcheck                # run the built-in assertions
+    cheese-lint cheese-log.md
+    cheese-lint cheese-log.md --quiet          # verdict lines only
+    cheese-lint --init                     # write a blank cheese-log.md skeleton
+    cheese-lint cheese-log.md --occurrence     # also check R2 against real git history
+    cheese-lint --pointers skills/         # every referenced skill/file resolves
+    cheese-lint --selfcheck                # run the built-in assertions
 """
 
 from __future__ import annotations
@@ -89,7 +89,7 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 
 # Canonical block keys. Order here is the order the contract expects them in;
-# ed-lint does not enforce order, because a re-entry (OVERTURN) legitimately
+# cheese-lint does not enforce order, because a re-entry (OVERTURN) legitimately
 # puts a later stage before an earlier one.
 KEYS = [
     "AUTHOR",
@@ -175,7 +175,7 @@ ATTACK-PASS 1: <findings, each accepted / rejected-with-evidence / deferred>
 
 ATTACK-PASS 2: empty
 
-EXECUTION: <handoff to a governed executor. ED is read-only until here.>
+EXECUTION: <handoff to a governed executor. cheese is read-only until here.>
 
 STOP: <why another pass has no expected value>
 """
@@ -199,7 +199,7 @@ class Block:
 
 
 def parse(source: str) -> list[Block]:
-    """Split an ed-log into blocks. Fenced code is parsed too: real runs put
+    """Split an cheese-log into blocks. Fenced code is parsed too: real runs put
     whole stages inside a fence, and refusing to read them would be a checker
     that passes by not looking."""
     blocks: list[Block] = []
@@ -574,8 +574,8 @@ def _resolves(cite: str, base: Path) -> bool:
     for d in roots:
         if (d / cite).exists():
             return True
-    # A record may cite a file by a suffix of its path -- "ed-method/SKILL.md" for
-    # "skills/ed-method/SKILL.md". That is a real reference, not a fabricated one.
+    # A record may cite a file by a suffix of its path -- "cheese/SKILL.md" for
+    # "skills/cheese/SKILL.md". That is a real reference, not a fabricated one.
     root = roots[-1]
     tail = cite.lstrip("./")
     try:
@@ -699,7 +699,7 @@ NOT_SKILLS = {
     "chain-of-thought", "read-only", "fail-open", "fail-closed", "fail-visible",
     "one-way", "two-way", "n-order", "first-principles", "floor-to-convergence",
     "anti-hollow", "single-source", "author-never-audits-own-work", "file-line",
-    "ed-log", "ed-lint", "second-order", "cross-system", "high-blast",
+    "cheese-log", "cheese-lint", "second-order", "cross-system", "high-blast",
 }
 
 
@@ -723,7 +723,7 @@ def check_pointers(root: Path) -> tuple[list[str], int]:
         # and found in their own environment. Those are evidence, not pointers the
         # reader is meant to follow, and flagging them would push authors to launder
         # real provenance out of the log. Links inside it are still checked.
-        record = "examples" in f.parts or f.name.lower().startswith("ed-log")
+        record = "examples" in f.parts or f.name.lower().startswith("cheese-log")
         for name in (set() if record else set(SKILLNAME_RE.findall(text))):
             if name in NOT_SKILLS or name in skills or name.endswith((".md", ".py", ".sh")):
                 continue
@@ -806,7 +806,7 @@ def check_occurrence(logpath: Path, repo: Path) -> tuple[list[Result], list[str]
     rel = _git(repo, "ls-files", "--full-name", "--error-unmatch", str(logpath.resolve()))
     if not rel:
         return unverified(f"{logpath} is not tracked by git; occurrence was requested "
-                          "and could not be gathered — commit the ed-log")
+                          "and could not be gathered — commit the cheese-log")
     rel = rel.strip().splitlines()[0]
 
     def stamps(*args: str) -> list[int]:
@@ -1149,7 +1149,7 @@ def selfcheck() -> int:
 
     # DEAD, not clean, on an unrecognisable file
     expect(parse("# just a document\n\nwith prose and nothing else.\n") == [],
-           "a file with no ED blocks must yield zero blocks (DEAD), not a pass")
+           "a file with no cheese blocks must yield zero blocks (DEAD), not a pass")
 
     # fenced blocks are read
     expect(len(parse("```text\nFLOOR: x\n```\n")) == 1, "fenced blocks must be parsed")
@@ -1163,16 +1163,16 @@ def selfcheck() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
-        prog="ed-lint",
-        description="Grade an ED run's record against the anti-hollow contract. "
+        prog="cheese-lint",
+        description="Grade an cheese run's record against the anti-hollow contract. "
                     "Grades the record, never the reasoning.",
     )
-    p.add_argument("logfile", nargs="?", help="path to an ed-log")
+    p.add_argument("logfile", nargs="?", help="path to an cheese-log")
     p.add_argument("--pointers", metavar="DIR",
                    help="instead: check every skill/file reference under DIR resolves")
     p.add_argument("--selfcheck", action="store_true", help="run built-in assertions")
     p.add_argument("--init", action="store_true",
-                   help="write a blank ed-log skeleton to ./ed-log.md and exit")
+                   help="write a blank cheese-log skeleton to ./cheese-log.md and exit")
     p.add_argument("--occurrence", action="store_true",
                    help="also check R2 and record contemporaneity against git history")
     p.add_argument("--repo", metavar="DIR", default=".",
@@ -1187,18 +1187,18 @@ def main(argv: list[str] | None = None) -> int:
         return selfcheck()
 
     if a.init:
-        dest = Path(a.logfile) if a.logfile else Path("ed-log.md")
+        dest = Path(a.logfile) if a.logfile else Path("cheese-log.md")
         if dest.exists():
-            print(f"ed-lint: {dest} already exists; refusing to overwrite", file=sys.stderr)
+            print(f"cheese-lint: {dest} already exists; refusing to overwrite", file=sys.stderr)
             return 3
         dest.write_text(SKELETON, encoding="utf-8")
-        print(f"wrote {dest} — fill it in as the run proceeds, then: ed-lint {dest}")
+        print(f"wrote {dest} — fill it in as the run proceeds, then: cheese-lint {dest}")
         return 0
 
     if a.pointers:
         root = Path(a.pointers)
         if not root.is_dir():
-            print(f"ed-lint: {root} is not a directory", file=sys.stderr)
+            print(f"cheese-lint: {root} is not a directory", file=sys.stderr)
             return 3
         problems, n = check_pointers(root)
         if n == 0:
@@ -1215,18 +1215,18 @@ def main(argv: list[str] | None = None) -> int:
         return 3
     path = Path(a.logfile)
     if not path.is_file():
-        print(f"ed-lint: {path} not found", file=sys.stderr)
+        print(f"cheese-lint: {path} not found", file=sys.stderr)
         return 3
 
     whole = path.read_text(encoding="utf-8", errors="replace")
     blocks = parse(whole)
     if not blocks:
-        print(f"DEAD — {path} contains no recognised ED blocks; nothing was evaluated.")
-        print("This is not a pass. Either this is not an ed-log, or the run left no record.")
+        print(f"DEAD — {path} contains no recognised cheese blocks; nothing was evaluated.")
+        print("This is not a pass. Either this is not an cheese-log, or the run left no record.")
         return 2
 
     if not a.quiet:
-        print(f"\ned-lint {path}  ({len(blocks)} blocks)\n")
+        print(f"\ncheese-lint {path}  ({len(blocks)} blocks)\n")
     occ: list[Result] = []
     if a.occurrence:
         occ, evidence = check_occurrence(path, Path(a.repo))

@@ -2,7 +2,7 @@
 #
 # An independent attacker's finding against this repository: the schema closed the
 # "can't" -- before it, no non-author grader was possible -- and left the "won't"
-# entirely untouched. Nothing obliged anyone to run ed-lint. Its only invocation was
+# entirely untouched. Nothing obliged anyone to run cheese-lint. Its only invocation was
 # a sentence in a skill file, evaluated by the run's own author, which is exactly the
 # construction the method's floor identifies as broken.
 #
@@ -17,7 +17,7 @@
 # So: logs expected to be incomplete are DECLARED, by name, with a reason. Declaring
 # an exception is honest; grading everything and living with red is not, and quietly
 # not grading it would be worse than both.
-name: ed-lint
+name: cheese-lint
 
 on:
   push:
@@ -36,28 +36,28 @@ jobs:
           # one you test locally, which is its own silent failure.
           fetch-depth: 0
 
-      - name: ed-lint self-check
-        run: ./ed-lint --selfcheck
+      - name: cheese-lint self-check
+        run: ./cheese-lint --selfcheck
 
       # A pointer into nothing is how a method silently loses a stage: the reader
       # follows the reference and finds an empty directory or a skill that does not
       # ship. This caught seven real dangling references, and one empty directory
       # the README called "the one to copy".
       - name: every reference resolves
-        run: ./ed-lint --pointers .
+        run: ./cheese-lint --pointers .
 
-      - name: every ed-log passes its gate
+      - name: every cheese-log passes its gate
         env:
           # Declared exceptions: logs whose INCOMPLETE verdict is the correct one.
           # Each needs a reason here, in the open.
-          #   examples/perfecting-the-ed-method.md -- this method's own run. It has
+          #   examples/perfecting-cheese.md -- this method's own run. It has
           #   not converged (three attack passes, none empty) and reporting COMPLETE
           #   would be the exact failure the release exists to make visible.
-          EXPECT_INCOMPLETE: "examples/perfecting-the-ed-method.md"
+          EXPECT_INCOMPLETE: "examples/perfecting-cheese.md"
         run: |
           shopt -s globstar nullglob
           # Scope by CONTENT, not by filename: a log at ED-LOG.md, docs/floor-run.md
-          # or anywhere else is still an ed-log, and scoping by name is the
+          # or anywhere else is still an cheese-log, and scoping by name is the
           # "rule enforced where a file happens to live" pattern in FLOORS.md P3.
           # `AUTHOR:` is the discriminator: every real run records one, and narrative
           # that merely QUOTES the format does not. A file whose AUTHOR is still a
@@ -71,17 +71,17 @@ jobs:
                                 done | sort)
 
           if [ ${#logs[@]} -eq 0 ]; then
-            echo "::error::no ed-log found in this repository — nothing was evaluated."
-            echo "That is DEAD, not clean. If this repo keeps no ed-logs, remove this workflow."
+            echo "::error::no cheese-log found in this repository — nothing was evaluated."
+            echo "That is DEAD, not clean. If this repo keeps no cheese-logs, remove this workflow."
             exit 1
           fi
-          echo "found ${#logs[@]} ed-log(s)"
+          echo "found ${#logs[@]} cheese-log(s)"
 
           fail=0
           for f in "${logs[@]}"; do
             f="${f#./}"
             echo "── $f"
-            if ./ed-lint "$f" --occurrence --no-color; then
+            if ./cheese-lint "$f" --occurrence --no-color; then
               case " $EXPECT_INCOMPLETE " in
                 *" $f "*) echo "::error::$f passed but is declared EXPECT_INCOMPLETE — "\
                           "either it converged (remove the declaration) or the gate weakened"

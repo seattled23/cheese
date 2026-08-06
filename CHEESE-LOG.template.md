@@ -1,9 +1,9 @@
-# ed-log — <one line: what this run is about>
+# cheese-log — <one line: what this run is about>
 
-Run: <date>. Method: ED. Subject: <the artifact, system, or decision under examination>.
+Run: <date>. Method: cheese. Subject: <the artifact, system, or decision under examination>.
 
-Copy this block into `ed-log.md` at the task root, one per run, and fill it in as
-the run proceeds. `ed-lint ed-log.md` reads exactly these keys.
+Copy this block into `cheese-log.md` at the task root, one per run, and fill it in as
+the run proceeds. `cheese-lint cheese-log.md` reads exactly these keys.
 
 Two rules that are easy to miss:
 
@@ -94,7 +94,7 @@ REFINE-PASS 1: <the author's own iteration on the endpoint, before the attack>
 
 ADVERSARIAL: <attacker identity — must differ from AUTHOR>
   <what artifacts the attacker read; the verdict; R1, R2 and R3 rulings; and
-   whether ed-lint was actually run>
+   whether cheese-lint was actually run>
 
 ATTACK-PASS 1: <findings, each accepted / rejected-with-evidence / deferred-to-a-
                 named-owner. The first pass must not be empty; an attack that
@@ -106,7 +106,7 @@ OVERTURN: <only if the floor fell mid-run: who overturned it, on what evidence,
            and that the run re-entered FLOOR. A normal outcome, not a failure.>
 
 EXECUTION: <handoff to a governed executor — contract runner, task system, or a
-            human with the change boundary attached. ED is read-only until here.>
+            human with the change boundary attached. cheese is read-only until here.>
 
 STOP: <why another pass has no expected value. "We ran out of time" is a
        legitimate stop and must be written as itself.>

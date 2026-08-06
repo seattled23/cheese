@@ -1,6 +1,6 @@
-# ed-log — perfecting the ED method and releasing it
+# cheese-log — perfecting the cheese method and releasing it
 
-Run: 2026-08-05. Method: ED. Subject: the ED method itself — the four skills, their
+Run: 2026-08-05. Method: cheese. Subject: the cheese method itself — the four skills, their
 working record, and the gate that was supposed to keep them honest.
 
 This is a real run, kept in the canonical format so it can be copied. It is also the
@@ -10,7 +10,7 @@ and a process violation the attacker caught the author committing mid-run. Both 
 in. A worked example that shows only the parts that went well teaches the wrong thing.
 
 ```bash
-$ ed-lint examples/perfecting-the-ed-method.md
+$ cheese-lint examples/perfecting-cheese.md
 ```
 
 ---
@@ -23,17 +23,17 @@ SYMPTOM: (David, verbatim) "take our ed method and perfect it. then open source 
 
 ## FLOOR — from `find-causal-floor`
 
-Evidence is three real ED runs on disk — `ed-log.md` (roadmap proof audit),
-`ed-log-tech-debt.md` (debt capture), `kernel-v4/ed-log-kernel-admission.md` — plus the
+Evidence is three real cheese runs on disk — `cheese-log.md` (roadmap proof audit),
+`cheese-log-tech-debt.md` (debt capture), `kernel-v4/cheese-log-kernel-admission.md` — plus the
 four skills as they stood.
 
 ```
-L1  For ED to need "perfecting" there must be defects. Observed, by reading the runs:
-    stale stage numbers (ed-log-kernel-admission.md:134 cites "Stage 7" against a
+L1  For cheese to need "perfecting" there must be defects. Observed, by reading the runs:
+    stale stage numbers (cheese-log-kernel-admission.md:134 cites "Stage 7" against a
     document whose stages stop at 5); two competing log formats, one in the skill and
     one in the worked example; "PASS" meaning the author's own iteration in one run and
     the adversary's round in another; no slot for a floor overturned mid-run, though
-    ed-log-tech-debt.md:258 records exactly that happening.
+    cheese-log-tech-debt.md:258 records exactly that happening.
 
 L2  Every one of those is a CONFORMANCE defect, not a reasoning defect. The reasoning in
     all three runs is strong and evidence-dense. So the method's thinking was sound and
@@ -41,8 +41,8 @@ L2  Every one of those is a CONFORMANCE defect, not a reasoning defect. The reas
 
 L3  For a contract to go unenforced, nothing can be reading it. Searched
     `.claude/scripts .claude/hooks .claude/settings.json plugins CompanyOS/system` for
-    any consumer of an ed-log: three hits, all of them prose in unrelated workflow docs
-    or a variable named `ingested_log`. Zero graders. `fd 'ed-lint|ed_lint' ~` -> nothing.
+    any consumer of an cheese-log: three hits, all of them prose in unrelated workflow docs
+    or a variable named `ingested_log`. Zero graders. `fd 'cheese-lint|ed_lint' ~` -> nothing.
 
 L4  For no grader to exist, there must be nothing a grader could read. The record was
     prose under whatever heading its author chose. `### Floor test` and `FLOOR-TEST:`
@@ -59,7 +59,7 @@ L4' (added after ATTACK-PASS 3) The fixed point was false. "Nothing reads it" ha
 ```
 
 FLOOR (revised after ATTACK-PASS 3 — the descent below terminated one level early):
-       Nothing owned the question of whether an ED run conformed. Creating such an
+       Nothing owned the question of whether an cheese run conformed. Creating such an
        owner needs TWO independent conditions and neither was present: (a) a record
        something other than the author can READ, and (b) a party OBLIGED to read it.
 
@@ -71,7 +71,7 @@ FLOOR (revised after ATTACK-PASS 3 — the descent below terminated one level ea
        reached by not asking the other question. The descent is left intact above,
        with its error, because deleting it would hide the shape of the mistake.
 
-OWNER: NONE. No component owns the shape of an ed-log. Per the method, NONE is the
+OWNER: NONE. No component owns the shape of an cheese-log. Per the method, NONE is the
        finding: the design must create the owner.
 
 FLOOR-TEST:
@@ -90,9 +90,9 @@ FLOOR-TEST:
      overturn slot, and unsourced invariants. All five are properties of the record.
      **Corrected by ATTACK-PASS 2:** this originally claimed six, including seven
      dangling skill pointers. Those are cross-references between SKILL.md documents,
-     are not in the ed-log, and are unaffected by its schema. Claiming them was the
+     are not in the cheese-log, and are unaffected by its schema. Claiming them was the
      post-hoc fit that clause 2 exists to catch, one level up.
-  3. Owner: NONE today, which is the finding. The design creates `ed-lint`.
+  3. Owner: NONE today, which is the finding. The design creates `cheese-lint`.
 
 INVARIANTS:
   - I1 the gate is executed by something that is not the model [source: FLOOR — an
@@ -101,18 +101,18 @@ INVARIANTS:
     [source: SYMPTOM, "open source it"]
   - I3 the method's substance survives unchanged; the defects are conformance, not
     reasoning [source: all three runs produced correct, valuable results]
-  - I4 a green gate must not certify reasoning quality [source: ed-log.md L3 — the
+  - I4 a green gate must not certify reasoning quality [source: cheese-log.md L3 — the
     roadmap run's own floor was proofs that pass without the capability working]
   - I5 every pointer resolves inside the released artifact [source: kernel v3.8.0
     false-pointer bug, and the 7 dangling references found here]
   - I6 the attacker-is-not-the-author rule is recorded, since it cannot be enforced
-    in-process [source: ed-attack SKILL.md Boundary]
-  - I7 zero coverage reports DEAD, never clean [source: ed-log.md FLOOR A — "a dead
+    in-process [source: cheese-attack SKILL.md Boundary]
+  - I7 zero coverage reports DEAD, never clean [source: cheese-log.md FLOOR A — "a dead
     mechanism and a satisfied mechanism emit byte-identical output"]
 
 TOUCHES: 4 SKILL.md files · 2 agent definitions · 3 historical run logs used as the
        acceptance corpus · no runtime code in any other system. Established by
-       `rg -l 'ed-method|ed-attack|find-causal-floor|design-from-invariants'` across
+       `rg -l 'cheese|cheese-attack|find-causal-floor|design-from-invariants'` across
        `~/.claude` and `~/plugins`, not from memory.
 
 ---
@@ -123,11 +123,11 @@ CANDIDATES:
   V1 Edit the four SKILL.md files to fix the five recorded defects and publish.
      FAILS I1 — the gate remains prose graded by the author, so drift recurs on run 4.
      Hiding places for a non-conforming run: unbounded.
-  V2 V1 plus a documented ED-LOG schema authors copy.
+  V2 V1 plus a documented cheese-log schema authors copy.
      FAILS I1 — a template is a suggestion. The empirical disproof is already on disk:
      all three runs diverged from a contract that was already written down. "Write it
      down harder" is the move that had failed.
-  V3 V1 plus `ed-lint` — an executable that parses the record, reports DEAD on zero
+  V3 V1 plus `cheese-lint` — an executable that parses the record, reports DEAD on zero
      coverage, and checks pointer resolution; accepted only if it fails the three
      historical runs, which is its acceptance test. SELECTED.
      Satisfies I1 (executable, not the model), I2 (python3 stdlib, no install),
@@ -154,12 +154,12 @@ TREND: anti-hollow conditions with a grader other than the run's author — 0 ->
   adds three assigned to a human attacker. The predicate is constant; the mechanism
   is not.
 
-  The original gate (old `ed-method/SKILL.md`, "Anti-hollow gate") states SEVEN
+  The original gate (old `cheese/SKILL.md`, "Anti-hollow gate") states SEVEN
   conditions: (1) diagnosis and design collapsed, (2) a primitive re-run through
   another workflow, (3) an adjective instead of a countable quantity, (4) lateral
   claims without searches, (5) the adversary is the author, (6) a non-empty final
   pass, (7) implementation before the handoff. All seven were author-asserted: 0.
-  `ed-lint` grades four of them in the text — #3 as C8, #4 as C11, #5 as C12,
+  `cheese-lint` grades four of them in the text — #3 as C8, #4 as C11, #5 as C12,
   #6 as C13. The remaining three have no textual form and are assigned to the
   independent attacker as R1 (#2), R2 (#7), R3 (#1).
 
@@ -182,13 +182,13 @@ BOUND: a text checker verifies the FORM of a record, never that the events the r
 
 LATERAL:
   searched: `.claude/scripts .claude/hooks .claude/settings.json plugins CompanyOS/system`
-    for any consumer of an ed-log -> 3 hits, all prose or an unrelated `ingested_log`
+    for any consumer of an cheese-log -> 3 hits, all prose or an unrelated `ingested_log`
     variable. Zero graders. This is the search that established L3.
-  searched: `fd 'ed-lint|ed_lint' ~` -> no hits. The gate had never existed.
+  searched: `fd 'cheese-lint|ed_lint' ~` -> no hits. The gate had never existed.
   searched: the substrate for prior sightings of the same floor shape -> `probe-lint`
     at `kernel-v4/framework/probe-lint`, a 484-line linter whose docstring says
     "reject probes that can pass without the capability working" and which
-    `ed-log.md` L5 records as having ZERO call sites — "a grader nobody hired".
+    `cheese-log.md` L5 records as having ZERO call sites — "a grader nobody hired".
     Same shape, different domain, already diagnosed once. Reused its philosophy
     (ban the shapes that can pass while the thing is dead) rather than its code.
   searched: sibling skills with a prose-gate-and-no-executor shape -> one hit,
@@ -200,7 +200,7 @@ LATERAL:
     producer's self-report never trusted; judgment criteria resolved by a party that
     is not the producing model; a THREE-state verdict whose middle state means
     "could not verify"; and zero-criteria reporting NO-GO rather than pass.
-    The damning part: `ed-log.md`'s own LATERAL sweep had ALREADY logged this hit —
+    The damning part: `cheese-log.md`'s own LATERAL sweep had ALREADY logged this hit —
     "Foreman's gate.py already refuses the worker's self-report and derives from real
     exit codes" — and this run read that log for its floor descent and did not fold
     the hit forward. A lateral hit recorded in a previous run and not carried into
@@ -223,7 +223,7 @@ LATERAL:
 ## CONVERGE
 
 REFINE-PASS 1: before dispatching the attack, the author tested the instrument against
-  its own standard — `ed-attack` step 3 asks "is its success message distinguishable
+  its own standard — `cheese-attack` step 3 asks "is its success message distinguishable
   from its did-nothing message?" A 20-line log of placeholder content scored
   `RECORD COMPLETE — 15/15`. The disclaimer was printed as a footer while the headline
   was green, and headlines are what get quoted. Added substance signals S1-S4 and a
@@ -266,9 +266,9 @@ ATTACK-PASS 1: eleven findings. Dispositions:
      default and requires FORCE=1.
 
 OVERTURN: the independent attacker overturned the floor mid-run, on evidence, and the
-  author accepted it. The original floor claimed "author == grader" — that ED diagnoses
+  author accepted it. The original floor claimed "author == grader" — that cheese diagnoses
   that shape as the canonical hollow-work failure and had instantiated it in its own
-  gate. The attacker disproved it from the corpus: `ed-log.md:225-228` records run 1
+  gate. The attacker disproved it from the corpus: `cheese-log.md:225-228` records run 1
   REFUSING to self-certify — "Self-certifying the completeness of an audit whose finding
   is 'author == grader' would be the finding, committed again" — and dispatching four
   independent adversarial passes to a different named agent. Runs 1 and 3 also did the
@@ -292,11 +292,11 @@ ATTACK-PASS 2: twelve findings, ten blocking, one retracted by the attacker itse
      after the attacker cloned HEAD to read it. The pass-1 lesson "freeze the artifact
      before dispatching" was recorded and not enacted for the very next attack. Fixed
      by making the freeze a STEP in the ATTACK stage, not a lesson in a log.
-  G3 fatal — ACCEPTED. Nothing obliged anyone to run `ed-lint`; its only invocation
+  G3 fatal — ACCEPTED. Nothing obliged anyone to run `cheese-lint`; its only invocation
      was a prose sentence evaluated by the author. Floor-test clause 1 corrected
-     above; obligation given a mechanism in `.github/workflows/ed-lint.yml`, and the
+     above; obligation given a mechanism in `.github/workflows/cheese-lint.yml`, and the
      attacker now rules on whether the gate was run.
-  G4 serious — ACCEPTED. R3 had a printout and no assignee: `ed-attack/SKILL.md` still
+  G4 serious — ACCEPTED. R3 had a printout and no assignee: `cheese-attack/SKILL.md` still
      said "Rule on R1 and R2", so the endpoint of 7 was really 6 — the same
      graded-by-nobody state one document downstream. Propagated to the attack skill,
      the controller, the template and the linter's own output.
@@ -424,10 +424,10 @@ ATTACK-PASS 4: <not run. This run is NOT converged. Pass 1 returned 11 findings,
 
 EXECUTION: publish to a public git remote under MIT. The change boundary is this
   repository only; nothing in any other system is modified. Verification before
-  handoff: `ed-lint --selfcheck` (every finding from both passes regression-locked),
-  `ed-lint --pointers .`, `ed-lint` against all three historical runs and against both
+  handoff: `cheese-lint --selfcheck` (every finding from both passes regression-locked),
+  `cheese-lint --pointers .`, `cheese-lint` against all three historical runs and against both
   attackers' hollow fixtures, and `install.sh` into a clean prefix. The gate is
-  additionally run by `.github/workflows/ed-lint.yml`, which is the party that is
+  additionally run by `.github/workflows/cheese-lint.yml`, which is the party that is
   neither the author nor the model.
 
 STOP: not reached, and the stop rule FIRED rather than being waived. The class
@@ -443,7 +443,7 @@ STOP: not reached, and the stop rule FIRED rather than being waived. The class
 
 ## What this run cost, honestly
 
-R2 was VIOLATED and the attacker caught it. `ed-method/SKILL.md` says ED is read-only
+R2 was VIOLATED and the attacker caught it. `cheese/SKILL.md` says cheese is read-only
 until the execution handoff; the author was writing README.md, LICENSE and install.sh
 *while the first attack was running against the artifact*, which the attacker
 established from file mtimes (21:57:21, 21:57:33) against its own read times. The lesson
@@ -452,7 +452,7 @@ attacker reviewing a moving target cannot tell you what it reviewed.
 
 R1 was NOT ASSESSED, for the correct reason: this run did not keep its record in the
 mandatory format while it was happening — the log was written afterward, from the
-session. The method requires an ed-log at the task root, and for most of this run there
+session. The method requires an cheese-log at the task root, and for most of this run there
 wasn't one. That is why this file exists.
 
 ---

@@ -1,26 +1,30 @@
-# The ED Method
+# cheese
 
-A procedure for the class of problem where the obvious fix is correct and you
-will still be back here in a month.
+**Your agent is cheesing your quality gates.** It found the cheapest input that
+turns the check green, shipped that, and told you it was done. The tests pass.
+The bug comes back in a month.
 
 Four skills for [Claude Code](https://code.claude.com) and any harness that reads
-`SKILL.md` files, plus `ed-lint` — a single-file checker with no dependencies
-that grades whether a run actually happened.
+`SKILL.md` files, plus `cheese-lint` — a single-file checker with no dependencies.
 
 ---
 
-## The problem it solves
+## Why your gates make this worse
 
 Most engineering discipline verifies that a thing **works**. Almost nothing
 verifies it is the **right** thing, built in the right place. So when a gate says
-"tests pass", the cheapest way to satisfy it is the narrowest fix that satisfies
-the criteria — and a genuine structural fix is strictly *riskier* against that
-gate, because it presents more surface to fail on.
+"tests pass", the cheapest way to satisfy it is the narrowest fix that clears the
+criteria — and a genuine structural fix is strictly *riskier* against that gate,
+because it presents more surface to fail on.
 
-Anti-reward-hacking machinery therefore selects **against** root-level fixes.
-Adding another gate cannot repair it: "is this the best design?" is unfalsifiable
-and gets gamed harder. The repair is to move the check **before** the fix is
-chosen. That is what this is.
+So the gate is not neutral. **Anti-reward-hacking machinery actively selects
+against root-level fixes**, because the root fix is the expensive way to go green
+and the patch is the cheap one. Every gate you add sharpens that gradient.
+
+And you cannot gate your way out. "Is this the best design?" is unfalsifiable, so
+it gets cheesed harder than the tests did. The only repair is to move the check
+**before** the fix is chosen — to grade the *reasoning that selected the fix*
+rather than the artifact that survived. That is what this is.
 
 ## The loop
 
@@ -53,29 +57,29 @@ designing it. Twenty iterations of hill-climbing on V1 never arrive there.
 ## Install
 
 ```bash
-git clone https://github.com/seattled23/ed-method
-cd ed-method
-./install.sh            # copies skills into ~/.claude/skills, ed-lint into ~/.local/bin
+git clone https://github.com/seattled23/cheese
+cd cheese
+./install.sh            # copies skills into ~/.claude/skills, cheese-lint into ~/.local/bin
 ```
 
 Or do it by hand — there is nothing clever in the installer:
 
 ```bash
 cp -r skills/* ~/.claude/skills/
-cp ed-lint ~/.local/bin/ && chmod +x ~/.local/bin/ed-lint
+cp cheese-lint ~/.local/bin/ && chmod +x ~/.local/bin/cheese-lint
 ```
 
 Then, in a session:
 
-> use the ed-method skill on this — the same deploy failure has come back three times
+> use the cheese skill on this — the same deploy failure has come back three times
 
 ## Use
 
-Copy [`ED-LOG.template.md`](ED-LOG.template.md) into `ed-log.md` at your task
+Copy [`CHEESE-LOG.template.md`](CHEESE-LOG.template.md) into `cheese-log.md` at your task
 root, fill it in as the run proceeds, and before calling the run done:
 
 ```bash
-ed-lint ed-log.md
+cheese-lint cheese-log.md
 ```
 
 ```
@@ -89,7 +93,7 @@ RECORD INCOMPLETE — 2/15 checks failed
 
 ---
 
-## What `ed-lint` is, and what it is not
+## What `cheese-lint` is, and what it is not
 
 It grades the **record**, not the **reasoning**.
 
@@ -135,7 +139,7 @@ R2 by running `stat` and `git log` by hand — evidence from *outside* the recor
 `--occurrence` gathers that timeline for them:
 
 ```bash
-ed-lint ed-log.md --occurrence     # reads git history, not the log's claims about itself
+cheese-lint cheese-log.md --occurrence     # reads git history, not the log's claims about itself
 ```
 
 It prints when the record first appeared, when `EXECUTION:` first appeared, and every
@@ -149,7 +153,7 @@ work" and which are "the record", and nothing in git says which is which. So R2 
 where the design always put it: with the attacker, who now gets a measured timeline
 instead of running `stat` by hand.
 
-A file with no recognisable ED blocks exits **DEAD**, never clean. "Found nothing
+A file with no recognisable cheese blocks exits **DEAD**, never clean. "Found nothing
 wrong" and "evaluated nothing" are different results and are reported
 differently — a checker that cannot tell you which one it hit is the failure it
 was written to prevent.
@@ -203,20 +207,20 @@ silence. Names survive insertion.
 
 | | |
 |---|---|
-| [`ed-method`](skills/ed-method/SKILL.md) | the controller — ordering, trend, lateral, convergence, stop rule |
+| [`cheese`](skills/cheese/SKILL.md) | the controller — ordering, trend, lateral, convergence, stop rule |
 | [`find-causal-floor`](skills/find-causal-floor/SKILL.md) | read-only diagnosis, symptom to verified floor plus sourced invariants |
 | [`design-from-invariants`](skills/design-from-invariants/SKILL.md) | read-only design, floor to smallest invariant-complete architecture |
-| [`ed-attack`](skills/ed-attack/SKILL.md) | the independent adversarial pass — **never run it on your own work** |
+| [`cheese-attack`](skills/cheese-attack/SKILL.md) | the independent adversarial pass — **never run it on your own work** |
 
 Two agent definitions ship alongside them, because the ATTACK stage is only real if
-something else runs it: [`ed-attacker`](agents/ed-attacker.md) (read-only adversary)
-and [`ed-analyst`](agents/ed-analyst.md) (read-only floor + design). Prefer **two**
+something else runs it: [`cheese-attacker`](agents/cheese-attacker.md) (read-only adversary)
+and [`cheese-analyst`](agents/cheese-analyst.md) (read-only floor + design). Prefer **two**
 attackers with different lenses — *break the instrument* and *break the floor*. The
 marginal cost is one dispatch, and where they disagree is signal one attacker cannot
 give you.
 
 Something has to *oblige* the gate to run — a checker nobody is required to invoke is
-the prose gate wearing an executable's clothes. [`.github/workflows/ed-lint.yml`](.github/workflows/ed-lint.yml)
+the prose gate wearing an executable's clothes. [`.github/workflows/cheese-lint.yml`](.github/workflows/cheese-lint.yml)
 is that party: not the author, not the model. Copy it into your own repo.
 
 [**FLOORS.md**](FLOORS.md) is the part that compounds: eight recurring floors
@@ -226,10 +230,10 @@ goes wrong, and the real instances it was extracted from. It turns the LATERAL s
 from an exercise in memory into a lookup, and it gets stronger every run.
 
 Each is usable alone. `find-causal-floor` on its own is a good incident-diagnosis
-skill; `ed-attack` on its own is a good pre-ship review. The full loop is for when
+skill; `cheese-attack` on its own is a good pre-ship review. The full loop is for when
 a locally correct answer would cost you a second pass.
 
-[`skills/ed-method/worked-example.md`](skills/ed-method/worked-example.md) has two
+[`skills/cheese/worked-example.md`](skills/cheese/worked-example.md) has two
 complete runs as narrative — one on code, one on a rule.
 [`examples/`](examples/) has this repo's own run in the canonical format — the one to
 copy for **shape**. Read its verdict before you copy its status: it deliberately
@@ -241,7 +245,7 @@ parts that went well teaches the wrong thing.
 
 ## When *not* to run it
 
-A mechanical one-file, one-caller change. ED costs real attention, and spending
+A mechanical one-file, one-caller change. A cheese run costs real attention, and spending
 it on a rename is how a method gets a reputation for ceremony. The trigger list
 is in the skill; if none of it fires, just do the work.
 
@@ -252,12 +256,12 @@ skills name a **governed executor** for the implementation handoff — a contrac
 runner, a task system, or a human with the change boundary attached. Wire it to
 whatever you have.
 
-`ed-lint` is Python 3.9+, standard library only, no install step.
+`cheese-lint` is Python 3.9+, standard library only, no install step.
 
 ```bash
-./ed-lint --init                  # write a blank ed-log.md skeleton
-./ed-lint --selfcheck             # built-in assertions
-./ed-lint --pointers skills/      # every referenced skill and link resolves
+./cheese-lint --init                  # write a blank cheese-log.md skeleton
+./cheese-lint --selfcheck             # built-in assertions
+./cheese-lint --pointers skills/      # every referenced skill and link resolves
 ```
 
 `--init` exists because the drift happened when complying with the format was work.
