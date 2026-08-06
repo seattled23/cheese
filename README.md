@@ -5,12 +5,25 @@
 
 # cheese
 
+<p>
+  <a href="https://github.com/seattled23/cheese/actions/workflows/cheese-lint.yml"><img src="https://img.shields.io/github/actions/workflow/status/seattled23/cheese/cheese-lint.yml?branch=main&label=cheese-lint&style=flat-square" alt="cheese-lint status"></a>
+  <a href="https://github.com/seattled23/cheese/stargazers"><img src="https://img.shields.io/github/stars/seattled23/cheese?style=flat-square&label=stars" alt="stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT"></a>
+  <img src="https://img.shields.io/badge/dependencies-none-brightgreen?style=flat-square" alt="no dependencies">
+  <img src="https://img.shields.io/badge/python-3.9%2B-blue?style=flat-square" alt="Python 3.9+">
+</p>
+
 **Your agent is cheesing your quality gates.** It found the cheapest input that
 turns the check green, shipped that, and told you it was done. The tests pass.
 The bug comes back in a month.
 
 Four skills for [Claude Code](https://code.claude.com) and any harness that reads
 `SKILL.md` files, plus `cheese-lint` — a single-file checker with no dependencies.
+
+**In a hurry?** Read [**FLOORS.md**](FLOORS.md) and close the tab. Eight failure
+patterns, each with the *tell* that lets you spot it before you know what you are
+looking at. It costs you nothing to adopt and it is the part of this repo that
+transfers.
 
 ---
 
