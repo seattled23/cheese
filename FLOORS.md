@@ -53,6 +53,14 @@ not more independent than one; they are one certification with more ceremony.
   `proof: {cmd: "true"}` rendered as DONE.
 - Prior independent sighting, different system, same words: *"Hollow = producer =
   framer = grader."*
+- **Two systems converging on the same repair, independently.** A work-product gate
+  and a reasoning-record gate, built in different domains months apart, arrived at
+  the same four rules: run the checks in code and never trust the producer's
+  self-report; send judgment to a party that is not the producer; make the verdict
+  three-state so "could not verify" cannot read as "verified"; and report
+  zero-criteria as a failure rather than a pass. When two independent designs land
+  on the same shape, the shape is the floor — that is the strongest evidence a
+  pattern in this file is real rather than one incident retold.
 
 ---
 

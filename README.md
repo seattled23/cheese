@@ -167,10 +167,16 @@ and dispatched four independent adversarial passes to a different named agent. T
 runs were not dishonest. The record was unreadable. That is a shallower cause and
 strictly upstream, and the fix survives the correction unchanged.
 
-**On those three runs, honestly.** They fail the current gate 7, 11 and 8 of 15
+**On those three runs, honestly.** They fail the current gate **8, 11 and 8** of 15
 checks — mostly on *labels*, not absent work. Two did the three-clause floor test
 correctly under a heading no checker could find. Three runs is also a small sample
 from one team. Take the numbers for what they are.
+
+Those numbers were wrong in an earlier draft, and the way they went wrong is the
+method's own drift pattern recurring inside the release: a parser change made a real
+block invisible, and the quoted figures were never re-measured against it. An
+attacker caught it. The parser now accepts `ENDPOINT (revised):`, which is exactly
+what an honest re-entry looks like in a method built around `OVERTURN`.
 
 **On stage numbers.** Stages here are named, never numbered. Numbering looked
 harmless and produced the single most common drift in this method's history: a
@@ -196,6 +202,10 @@ attackers with different lenses — *break the instrument* and *break the floor*
 marginal cost is one dispatch, and where they disagree is signal one attacker cannot
 give you.
 
+Something has to *oblige* the gate to run — a checker nobody is required to invoke is
+the prose gate wearing an executable's clothes. [`.github/workflows/ed-lint.yml`](.github/workflows/ed-lint.yml)
+is that party: not the author, not the model. Copy it into your own repo.
+
 [**FLOORS.md**](FLOORS.md) is the part that compounds: eight recurring floors
 extrapolated to their transferable shape, each with the **tell** that lets you
 recognise it before you know what you are in, its repair shape, the way repairing it
@@ -208,8 +218,13 @@ a locally correct answer would cost you a second pass.
 
 [`skills/ed-method/worked-example.md`](skills/ed-method/worked-example.md) has two
 complete runs as narrative — one on code, one on a rule.
-[`examples/`](examples/) has this repo's own run, in the canonical format, which
-is the one to copy.
+[`examples/`](examples/) has this repo's own run in the canonical format — the one to
+copy for **shape**. Read its verdict before you copy its status: it deliberately
+reports `RECORD INCOMPLETE`, because the run it records is not converged and saying
+otherwise would be the exact failure this repo exists to make visible. It also keeps
+its own overturned floor, a retracted attacker finding, and two `R2` violations the
+attackers caught the author committing mid-run. A worked example showing only the
+parts that went well teaches the wrong thing.
 
 ## When *not* to run it
 

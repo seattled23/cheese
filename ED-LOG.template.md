@@ -93,7 +93,8 @@ LATERAL:
 REFINE-PASS 1: <the author's own iteration on the endpoint, before the attack>
 
 ADVERSARIAL: <attacker identity — must differ from AUTHOR>
-  <what artifacts the attacker read; the verdict; R1 and R2 rulings>
+  <what artifacts the attacker read; the verdict; R1, R2 and R3 rulings; and
+   whether ed-lint was actually run>
 
 ATTACK-PASS 1: <findings, each accepted / rejected-with-evidence / deferred-to-a-
                 named-owner. The first pass must not be empty; an attack that

@@ -115,9 +115,9 @@ Compare the design to the request that produced it. Name anything that is a
 rewrite wearing the costume of the smaller thing that was asked for, and name
 anything that should be cut. Over-build is a finding.
 
-### 9. Rule on R1 and R2
+### 9. Rule on R1, R2 and R3 — and on whether the gate was run
 
-Two of the method's anti-hollow conditions are properties of the process rather
+Three of the method's anti-hollow conditions are properties of the process rather
 than the artifact, so no text checker can see them. They are yours:
 
 - **R1** — was either component skill re-run through another thinking workflow,
@@ -126,7 +126,18 @@ than the artifact, so no text checker can see them. They are yours:
   candidate set appearing after the design stage closed.
 - **R2** — did implementation begin before the execution handoff? Tell: the log
   describes files as already changed, or the diff timestamps precede the
-  handoff.
+  handoff. `stat` on the files and `git log --format=%ct` settle it; do not
+  reason about this when you can measure it.
+- **R3** — were diagnosis and design collapsed into one step? Tell: a finding and
+  its fix recorded on the same line, with no candidate set, no invariant check
+  and no trend. This is the one most often violated during *remediation*, after
+  a clean run — the floor and design are done properly, then ten findings get
+  patched in one motion.
+
+**Also rule on whether `ed-lint` was actually run.** Nothing in the method forces
+it; the record is a file anyone can leave unread. So check for its output, ask
+for it, or say it is unevidenced. A gate nobody is obliged to run is the prose
+gate wearing an executable's clothes, and you are the only party who will notice.
 
 Return an explicit verdict on each. "Not assessed" is an acceptable answer and a
 useful one; a silent omission is not, because the caller will read the gap as a
@@ -161,6 +172,8 @@ WHY IT SURVIVES OR DIES: <can the design absorb this, or must it change>
 
 R1: <held | violated | not assessed> — <evidence>
 R2: <held | violated | not assessed> — <evidence>
+R3: <held | violated | not assessed> — <evidence>
+ED-LINT RUN: <yes, with output | no | unevidenced>
 ```
 
 Then, plainly, the attacks that failed. Then exactly one:

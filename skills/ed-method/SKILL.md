@@ -185,6 +185,13 @@ Running `ed-attack` inside the authoring agent does not count as having run it.
 A self-attack is not a weak signal, it is a false one: it reports the shape of a
 review while sharing every assumption the review existed to test.
 
+**Freeze the artifact before you dispatch.** Commit, tag, or copy it, and attack
+that. An attacker reviewing a moving target cannot tell you what it reviewed —
+its `file:line` citations go stale before it can quote them, and you lose the
+evidence contract that makes a finding worth anything. This is a step, not a
+lesson: this method's own release recorded it as a lesson after the first attack
+and then violated it again during the second.
+
 **Prefer two attackers with different lenses over one.** Everything valuable in
 this method concentrates here, the marginal cost is one dispatch, and the two
 lenses that pay are *break the instrument* (every check, probe and gate: name the
@@ -193,12 +200,14 @@ input that makes it report success while the thing it watches is dead) and
 few symptoms). Where two attackers **disagree** is itself signal, and it is
 signal you cannot get from one.
 
-Two conditions cannot be checked by reading the artifact and are therefore the
+Three conditions cannot be checked by reading the artifact and are therefore the
 attacker's, not the author's:
 
 - **R1** was either component skill re-run through another thinking workflow,
   instead of being invoked once and preserved?
 - **R2** did implementation begin before the execution handoff?
+- **R3** were diagnosis and design collapsed into one step? Most often violated
+  during *remediation* — a clean run, then ten findings patched in one motion.
 
 Record every finding as **accepted**, **rejected with evidence**, or **deferred
 behind a named authority boundary**. A finding cannot be closed by being
@@ -259,7 +268,7 @@ the same author-is-the-grader floor ED is best at finding, sitting inside ED.
 `ed-lint` grades the **record**, not the reasoning. A green result means the run
 left a complete, checkable record — it does not mean the run was right, and it
 must never be quoted as though it did. The reasoning is what `ed-attack` grades,
-which is why the attacker is a different agent and why R1 and R2 are theirs.
+which is why the attacker is a different agent and why R1, R2 and R3 are theirs.
 
 ## Composition
 

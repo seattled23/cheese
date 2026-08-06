@@ -61,14 +61,24 @@ OWNER: NONE. No component owns the shape of an ed-log. Per the method, NONE is t
        finding: the design must create the owner.
 
 FLOOR-TEST:
-  1. Impossible, not merely absent: with literal keys and a grader that is not the
-     model, "the record drifted from its contract without anyone noticing" cannot
-     recur — a non-conforming run stops being silently acceptable. Writing a bad run
-     stays possible; having one silently accepted does not.
-  2. Explains another manifestation: it accounts for all six observed defects at once —
-     stage-number drift, the dual format, the overloaded `PASS`, the missing overturn
-     slot, unsourced invariants, and seven dangling skill pointers
-     (`foreman-codex`, `thinking-toolkit`, `optimize-approach`) that no check resolved.
+  1. Impossible, not merely absent: **corrected by ATTACK-PASS 2 — see below.** The
+     original wording claimed drift "cannot recur". That was a false impossibility
+     claim and the attacker disproved it against this very run. What literal keys
+     plus a non-model grader actually achieve is that drift becomes **detectable by
+     a party other than the author**, which is a real and sufficient repair of the
+     floor — the floor is "no non-author grader was possible", and one is now
+     possible. Whether anyone is *obliged* to run it is a separate condition, and
+     leaving it inside clause 1 smuggled an unearned guarantee into the acceptance
+     test of the whole release. The obligation now has its own mechanism
+     (`.github/workflows/ed-lint.yml`, and the attacker's duty to rule on whether
+     `ed-lint` was run).
+  2. Explains another manifestation: it accounts for **five** observed defects at
+     once — stage-number drift, the dual format, the overloaded `PASS`, the missing
+     overturn slot, and unsourced invariants. All five are properties of the record.
+     **Corrected by ATTACK-PASS 2:** this originally claimed six, including seven
+     dangling skill pointers. Those are cross-references between SKILL.md documents,
+     are not in the ed-log, and are unaffected by its schema. Claiming them was the
+     post-hoc fit that clause 2 exists to catch, one level up.
   3. Owner: NONE today, which is the finding. The design creates `ed-lint`.
 
 INVARIANTS:
@@ -124,6 +134,13 @@ V2->V3  ADDED one executable. REMOVED the author from the grading loop for every
 
 TREND: anti-hollow conditions with a grader other than the run's author — 0 -> 4 -> 7
 
+  Two kinds of grader are counted, and the quantity is "conditions with a NAMED
+  grader who is not the author" — not "conditions graded by an executable". The
+  attacker flagged the instrument as shifting across the sequence, which is true and
+  is stated here rather than hidden: points 0 and 4 are executable graders, point 7
+  adds three assigned to a human attacker. The predicate is constant; the mechanism
+  is not.
+
   The original gate (old `ed-method/SKILL.md`, "Anti-hollow gate") states SEVEN
   conditions: (1) diagnosis and design collapsed, (2) a primitive re-run through
   another workflow, (3) an adjective instead of a countable quantity, (4) lateral
@@ -164,6 +181,26 @@ LATERAL:
   searched: sibling skills with a prose-gate-and-no-executor shape -> one hit,
     `screening-skills`, which already pairs a deterministic gate with a judgment pass.
     Precedent for the design, not a conflict.
+  MISSED, and caught by the person who asked for the work, not by either attacker:
+    a sibling gate already exists in this substrate. Its rules are the same four this
+    design re-derived independently — deterministic checks executed in code with the
+    producer's self-report never trusted; judgment criteria resolved by a party that
+    is not the producing model; a THREE-state verdict whose middle state means
+    "could not verify"; and zero-criteria reporting NO-GO rather than pass.
+    The damning part: `ed-log.md`'s own LATERAL sweep had ALREADY logged this hit —
+    "Foreman's gate.py already refuses the worker's self-report and derives from real
+    exit codes" — and this run read that log for its floor descent and did not fold
+    the hit forward. A lateral hit recorded in a previous run and not carried into
+    the next one is the LATERAL stage failing in the most avoidable way available.
+    Disposition: NOT a duplicate to be merged. The sibling gates work products
+    against a contract written before the work; this gates the reasoning record of a
+    design process, and I2 forbids an OSS release depending on private
+    infrastructure. What was taken: its rule that an unresolved check is never
+    laundered as verified, which exposed a real defect here — a requested
+    `--occurrence` check that could not run was reporting nothing at all under
+    `--quiet`, making "could not check R2" byte-identical to "R2 held". Now O0
+    UNVERIFIED, non-zero. Two instances of one floor in two domains, which is what
+    FLOORS.md P1 predicts.
   searched: `~/oss` for house OSS conventions -> one hit, `claude-subagent-calibrator`:
     MIT, single-file, no dependencies, README leading with measured numbers and an
     honest caveat about them. Matched.
@@ -229,21 +266,82 @@ OVERTURN: the independent attacker overturned the floor mid-run, on evidence, an
   had also been contradicting itself: the README already stated the shallower cause
   while the gate's own documentation stated the other one.
 
-ATTACK-PASS 2: <in flight — a second independent attacker is running against the
-  revised artifact. This run is NOT converged until it returns empty. Recorded as
-  pending rather than assumed, because writing "empty" here without running it is
-  precisely the failure F1 describes, in the file that teaches the format.>
+ATTACK-PASS 2: twelve findings, ten blocking, one retracted by the attacker itself.
+  A second independent adversary, re-anchored on commit 093141a after noting the tree
+  had moved under it. Dispositions:
+  G1 fatal — ACCEPTED. The F1 fix did not work. S1-S4 are quantity thresholds, so
+     RECORD COMPLETE was still reachable: once with an `x`-filled log padded past the
+     character minimums, once with a well-formed log in which **every cited path was
+     fiction**. S1 counted citations and never resolved one, while a resolver already
+     sat unwired in the same file. Fixed by S5, which resolves cited paths.
+  G2 fatal — ACCEPTED, and it is the same violation as pass 1. Nine files were
+     created or rewritten while pass 2 was in flight; `examples/` was created 0.7s
+     after the attacker cloned HEAD to read it. The pass-1 lesson "freeze the artifact
+     before dispatching" was recorded and not enacted for the very next attack. Fixed
+     by making the freeze a STEP in the ATTACK stage, not a lesson in a log.
+  G3 fatal — ACCEPTED. Nothing obliged anyone to run `ed-lint`; its only invocation
+     was a prose sentence evaluated by the author. Floor-test clause 1 corrected
+     above; obligation given a mechanism in `.github/workflows/ed-lint.yml`, and the
+     attacker now rules on whether the gate was run.
+  G4 serious — ACCEPTED. R3 had a printout and no assignee: `ed-attack/SKILL.md` still
+     said "Rule on R1 and R2", so the endpoint of 7 was really 6 — the same
+     graded-by-nobody state one document downstream. Propagated to the attack skill,
+     the controller, the template and the linter's own output.
+  G5 serious — ACCEPTED. C12's normaliser was wrong 5 times out of 6 in **both**
+     directions: it read `Sōren Vale` and `Soren Vale` as two agents (the diacritic is
+     stripped to nothing) while reading `opus` and `opus-4` as one. Identity matching
+     was abandoned rather than tuned — the check now verifies only that two distinct
+     non-placeholder identities were recorded, and says so in its own name.
+  G6 serious — ACCEPTED. C13 still accepted meaning-inverting finals ("no *new*
+     findings", "no findings *block* this release") while rejecting honest empties
+     that explained themselves. Fixed by reading only the claim before an explanatory
+     dash, and refusing qualifiers that narrow the claim to a subset.
+  G7 serious — ACCEPTED. `to` was a sequence connector, so "measured 2024 to 2026 —
+     12 -> 6 -> 1" graded as *increasing* over the date range. The F7 regression test
+     used `and`, which the regex never accepted: the test was written to the fix
+     rather than to the failure class. Arrows only now.
+  G8 serious — ACCEPTED. `--occurrence` was broken three ways: false green at
+     one-second commit resolution, permanently red in any pre-existing repository
+     (it compared against the repo's first commit ever), and silent under `--quiet`.
+     Fixed with epoch integers, a window scoped to the run, and a visible skip.
+  G10 serious — ACCEPTED. The README's corpus numbers went stale because the F9 colon
+     fix made `ENDPOINT (revised):` invisible — the release's own named drift pattern,
+     recurring inside the release. Parser now accepts a parenthetical qualifier, which
+     is exactly what an honest re-entry looks like; numbers re-measured.
+  G11 minor — ACCEPTED. Floor-test clause 2 overclaimed by one; corrected above.
+  G12 minor — ACCEPTED. `FLOORS.md` entered during an unconverged run and no pass has
+     attacked it. Recorded here rather than quietly kept; it goes to ATTACK-PASS 3.
+  G9 — RETRACTED BY THE ATTACKER. It reported `install.sh` partially installing and
+     aborting because `agents/` was untracked. True of the pre-commit working tree,
+     false of the commit. It re-verified against a clean clone and withdrew the
+     finding. Recorded because a retraction is evidence about the attacker's
+     calibration, and deleting it would leave a less honest record.
+
+OVERTURN (second): the attacker did not overturn the floor — it tried and could not,
+  reporting "my attack is on its acceptance test, not on its truth". What fell was
+  **clause 1 of the floor's acceptance test**, which is a different and narrower
+  thing. The floor stands; the guarantee attached to it did not.
+
+ATTACK-PASS 3: <not yet run. Ten blocking findings were fixed after pass 2, and a fix
+  is a claim like any other. The artifact is frozen at the commit carrying these
+  fixes, and pass 3 attacks that frozen commit — which is the pass-1 lesson finally
+  being enacted rather than recorded. This run is NOT converged until a full pass
+  returns empty.>
 
 EXECUTION: publish to a public git remote under MIT. The change boundary is this
   repository only; nothing in any other system is modified. Verification before
-  handoff: `ed-lint --selfcheck` (24 assertions, every pass-1 finding regression-locked),
-  `ed-lint --pointers .`, `ed-lint` against all three historical runs, and `install.sh`
-  into a clean prefix.
+  handoff: `ed-lint --selfcheck` (every finding from both passes regression-locked),
+  `ed-lint --pointers .`, `ed-lint` against all three historical runs and against both
+  attackers' hollow fixtures, and `install.sh` into a clean prefix. The gate is
+  additionally run by `.github/workflows/ed-lint.yml`, which is the party that is
+  neither the author nor the model.
 
-STOP: not yet reached. ATTACK-PASS 2 is outstanding, and the method's own stop rule
-  requires a final full attack pass that returns empty. Two passes is the minimum for an
-  adversarial run, and the first attack pass returned eleven findings. Claiming convergence
-  be the one failure this entire release was built to make visible.
+STOP: not yet reached. ATTACK-PASS 3 is outstanding, and the method's own stop rule
+  requires a final full attack pass that returns empty. Pass 1 returned eleven findings
+  and pass 2 returned twelve, so the same issue *class* — the instrument being
+  satisfiable without the thing it watches — has now survived two passes. One more
+  survival and the stop rule sends this back to FLOOR. Claiming convergence
+  here would be the one failure this entire release was built to make visible.
 
 ---
 
